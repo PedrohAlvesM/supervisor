@@ -1,27 +1,15 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-});
-
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-require __DIR__.'/auth.php';
+Route::get('/login', fn () => Inertia::render('login'))->name('login');
+Route::get('/signup', fn () => Inertia::render('signUp'))->name('signup');
+Route::get('/', fn () => Inertia::render('root'))->name('root');
+Route::get('/instructor/panel', fn () => Inertia::render('instructor/panel'))->name('instructor.panel');
+Route::get('/instructor/profile', fn () => Inertia::render('instructor/profile'))->name('instructor.profile');
+Route::get('/instructor/tests', fn () => Inertia::render('instructor/testManager'))->name('instructor.tests');
+Route::get('instructor/settings', fn () => Inertia::render('instructor/settings'))->name('settings');
+Route::get('/test/enter', fn () => Inertia::render('test/enter'))->name('test.enter');
+Route::get('/error', fn () => Inertia::render('error'))->name('error');
+Route::get('/404', fn () => Inertia::render('notFound'))->name('404');
