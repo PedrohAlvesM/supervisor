@@ -10,6 +10,7 @@ Route::get('/instructor/panel', fn () => Inertia::render('instructor/panel'))->n
 Route::get('/instructor/profile', fn () => Inertia::render('instructor/profile'))->name('instructor.profile');
 Route::get('/instructor/tests', fn () => Inertia::render('instructor/testManager'))->name('instructor.tests');
 Route::get('instructor/settings', fn () => Inertia::render('instructor/settings'))->name('settings');
+Route::get('test/create', fn () => Inertia::render('test/creator'))->name('create');
 Route::get('/test/enter', fn () => Inertia::render('test/enter'))->name('test.enter');
 Route::get('/error', fn () => Inertia::render('error'))->name('error');
 Route::get('/404', fn () => Inertia::render('notFound'))->name('404');

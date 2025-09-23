@@ -1,32 +1,72 @@
-export interface TestType {
-    MultipleChoiceQuestions: MultipleChoiceQuestionType[];
-    MultipleAnswerQuestions: MultipleAnswerQuestionType[];
-    EssayQuestions: EssayQuestionType[];
-    CodeQuestions: CodeQuestionType[];
-    name: string;
-}  
+import { z } from "zod";
 
-export interface MultipleChoiceQuestionType {
-    choices: string[];
-    indexCorrectChoice: number;
-    statement: string;
-    id: string;
-}
+export const multipleChoiceSchema = z.object({
+  id: z.string(),
+  statement: z.string().min(5, "Enunciado deve ter ao menos 5 caracteres"),
+  choices: z
+    .array(z.string().min(1, "Alternativa não pode ser vazia"))
+    .min(2, "Deve haver ao menos 2 opções"),
+  answer: z.number().int().nonnegative(),
+});
+export type MultipleChoiceQuestion = z.infer<typeof multipleChoiceSchema>;
 
-export interface MultipleAnswerQuestionType {
-    choices: string[];
-    statement: string;
-    indexCorrectChoices: Set<number>;
-    id: string;
-}
+export const multipleAnswerSchema = z.object({
+  id: z.string(),
+  statement: z.string().min(5, "Enunciado deve ter ao menos 5 caracteres"),
+  choices: z
+    .array(z.string().min(1, "Alternativa não pode ser vazia"))
+    .min(2, "Deve haver ao menos 2 opções"),
+  answer: z
+    .array(z.number().int().nonnegative())
+    .min(1, "Deve selecionar ao menos 1 opção correta"),
+});
+export type MultipleAnswerQuestion = z.infer<typeof multipleAnswerSchema>;
 
-export interface EssayQuestionType {
-    statement: string;
-    answer: string;
-    id: string;
-}
+export const essaySchema = z.object({
+  id: z.string(),
+  statement: z.string().min(5, "Enunciado deve ter ao menos 5 caracteres"),
+  answer: z.string()
+});
+export type EssayQuestion = z.infer<typeof essaySchema>;
 
-export interface CodeQuestionType {
-    statement: string
-    id: string;
-}
+export const codeSchema = z.object({
+  id: z.string(),
+  statement: z.string().min(5, "Enunciado deve ter ao menos 5 caracteres"),
+  answer: z.string()
+});
+export type CodeQuestion = z.infer<typeof codeSchema>;
+
+export const testSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1, "Nome da prova é obrigatório"),
+  MultipleChoiceQuestions: z.array(multipleChoiceSchema),
+  MultipleAnswerQuestions: z.array(multipleAnswerSchema),
+  EssayQuestions: z.array(essaySchema),
+  CodeQuestions: z.array(codeSchema),
+});
+
+export type Test = z.infer<typeof testSchema>;
+
+export const testSettingsSchema = z.object({
+  timeLimit: z.number().int().positive().default(1), // minutes
+  maxStudents: z.number().int().positive().default(1),
+  
+  randomizeQuestions: z.boolean().default(false),
+ 
+  security: z.object({
+    blockCopyPaste: z.boolean().default(false),
+  }).default({ blockCopyPaste: false}),
+});
+
+export type TestSettings = z.infer<typeof testSettingsSchema>;
+
+export const fullTestSchema = testSchema.merge(
+  z.object({
+    settings: testSettingsSchema,
+  })
+);
+
+export type PersistedTest = z.infer<typeof fullTestSchema>;
+
+export const qTypeSchema = z.enum(["multiple", "multiple_answer", "essay", "code"]);
+export type QType = z.infer<typeof qTypeSchema>;

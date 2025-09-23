@@ -1,6 +1,7 @@
 import HeaderLogo
     from "@/Components/headerLogo";
 import SideBarMenu from "@/Components/sideBarMenu";
+import { Link } from "@inertiajs/react";
 export default function InstructorPanel() {
 
     return (
@@ -56,10 +57,7 @@ export default function InstructorPanel() {
                             </tr>
                         </tbody>
                     </table>
-                    <button className="bg-cyan-500 rounded px-4 py-2 text-white font-bold">
-                        Criar nova prova
-                    </button>
-
+                    <Link href="/test/create" className="bg-cyan-500 rounded px-4 py-2 text-white font-bold cursor-pointer"> Criar nova prova </Link>
                 </section>
             </main>
         </div>

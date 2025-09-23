@@ -1,12 +1,7 @@
-interface LabelProps {
-  htmlFor: string;
-  children: React.ReactNode;
-}
+export type LabelProps = React.LabelHTMLAttributes<HTMLLabelElement>;
 
-export default function Label({ htmlFor, children }: LabelProps) {
+export default function Label(props: LabelProps) {
   return (
-    <label htmlFor={htmlFor} className="block mb-1 text-sm font-medium text-foreground dark:text-foreground-dark">
-      {children}
-    </label>
+    <label {...props} className="block mb-1 text-sm font-medium text-foreground dark:text-foreground-dark"> </label>
   );
 }

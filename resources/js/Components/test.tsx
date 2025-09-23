@@ -5,7 +5,7 @@ import EssayQuestion from "./question/essayQuestion";
 import MultipleAnswerQuestion from "./question/multipleAnswerQuestion";
 import MultipleChoiceQuestion from "./question/multipleChoiceQuestion";
 
-import { TestType, MultipleAnswerQuestionType, MultipleChoiceQuestionType, EssayQuestionType, CodeQuestionType } from "@/types/test";
+import { Test, MultipleAnswerQuestionType, MultipleChoiceQuestionType, EssayQuestionType, CodeQuestionType } from "@/types/test";
 import { io, Socket } from "socket.io-client";
 
 export default function Test({ MultipleChoiceQuestions, MultipleAnswerQuestions, EssayQuestions, CodeQuestions, name }: TestType): JSX.Element {
