@@ -29,7 +29,6 @@ export default function QuestionCreator() {
   });
 
   const ID = useRef<string>(crypto.randomUUID());
-  const [done, setDone] = useState<boolean>(false);
 
   const [title, setTitle] = useState<string>("Prova sem nome");
 
@@ -90,7 +89,7 @@ export default function QuestionCreator() {
     form.reset(defaultValues);
   }, [form, defaultValues, selectedType]);
 
-  useEffect(() => {
+  function saveTest() {
     if (
       questions.code.length === 0 &&
       questions.essay.length === 0 &&
@@ -136,9 +135,7 @@ export default function QuestionCreator() {
 
     const updatedTests = [...tests, newTest];
     localStorage.setItem("tests", JSON.stringify(updatedTests));
-
-    setDone(false);
-  }, [done]);
+  }
 
   const onSubmit = (data: any) => {
     if (selectedType === "multiple") {
@@ -185,7 +182,7 @@ export default function QuestionCreator() {
         onClose={() => setOpenSettings(false)}
         onSave={(formValues) => {
           setSettings(formToDomainSettings(formValues))
-          setDone(true);
+          saveTest();
         }
         }
       />
