@@ -66,7 +66,7 @@ export const fullTestSchema = testSchema.merge(
   })
 );
 
-export type PersistedTest = z.infer<typeof fullTestSchema>;
+export type FullTest = z.infer<typeof fullTestSchema>;
 
 export const qTypeSchema = z.enum(["multiple", "multiple_answer", "essay", "code"]);
 export type QType = z.infer<typeof qTypeSchema>;
