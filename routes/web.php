@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -14,3 +15,6 @@ Route::get('test/create', fn () => Inertia::render('test/creator'))->name('creat
 Route::get('/test/enter', fn () => Inertia::render('test/enter'))->name('test.enter');
 Route::get('/error', fn () => Inertia::render('error'))->name('error');
 Route::get('/404', fn () => Inertia::render('notFound'))->name('404');
+
+Route::post('/signup', [UserController::class, 'store']);
+Route::post('/login', [UserController::class, 'login']);

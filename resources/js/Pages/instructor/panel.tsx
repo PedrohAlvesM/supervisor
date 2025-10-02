@@ -1,11 +1,17 @@
 import HeaderLogo from "@/Components/headerLogo";
 import SideBarMenu from "@/Components/sideBarMenu";
 import { FullTest, fullTestSchema } from "@/types/test";
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
+import {PageProps} from '@inertiajs/core';
 import z from "zod";
 
+type CustomPageProps = PageProps & {
+  user: { name: string; email: string };
+};
+
 export default function InstructorPanel() {
+  const { user } = usePage<CustomPageProps>().props;
   const [tests, setTests] = useState<FullTest[] | undefined>();
 
   useEffect(() => {
@@ -26,7 +32,7 @@ export default function InstructorPanel() {
       <HeaderLogo />
       <main className="min-h-[calc(100vh-60px)] m-y-[60px] p-4">
         <h1 className="text-3xl md:text-1xl font-semibold text-foreground dark:text-foreground-dark tracking-tight mb-[30px]">
-          Bem-vindo, PROFESSOR!
+          Bem-vindo, {user.name && user.name}!
         </h1>
 
         <section className="h-1/2 overflow-y-auto">
