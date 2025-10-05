@@ -15,9 +15,32 @@ import SideBarMenu from "@/Components/sideBarMenu";
 import HeaderLogo from "@/Components/headerLogo";
 import SettingsModal from "@/Components/question/settingsModal";
 import axios, { AxiosError } from "axios";
-import { router } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
+import { PageProps } from '@inertiajs/core';
+
+
+type CustomPageProps = PageProps & {
+  test?: {
+    id: number;
+    name: string;
+    settings: TestSettings;
+    questions: {
+      id: number;
+      type: QType;
+      statement: string;
+      choices: {
+        id: number;
+        text: string;
+        is_correct: number;
+      }[];
+      answer: any;
+    }[];
+  };
+};
 
 export default function QuestionCreator() {
+  const pageProps = usePage<CustomPageProps>().props;
+
   const [questions, setQuestions] = useState<{
     multiple: MultipleChoiceQuestion[];
     multiple_answer: MultipleAnswerQuestion[];
@@ -88,6 +111,80 @@ export default function QuestionCreator() {
   });
 
   useEffect(() => {
+    if (!pageProps?.test) return;
+
+    const { name, settings, questions } = pageProps.test;
+
+    setTitle(name ?? "Prova sem nome");
+
+    if (settings) {
+      setSettings(testSettingsSchema.parse(settings));
+    }
+
+    const grouped = {
+      multiple: [] as MultipleChoiceQuestion[],
+      multiple_answer: [] as MultipleAnswerQuestion[],
+      essay: [] as EssayQuestion[],
+      code: [] as CodeQuestion[],
+    };
+
+    for (const q of pageProps.test.questions || []) {
+      const base = {
+        id: String(q.id),
+        statement: q.statement ?? "",
+      };
+
+      switch (q.type) {
+        case "multiple": {
+          const formatted: MultipleChoiceQuestion = {
+            ...base,
+            choices: q.choices.map((c) => c.text),
+            // get the index of the correct choice
+            answer:
+              q.choices.findIndex((c) => c.is_correct === 1) !== -1
+                ? q.choices.findIndex((c) => c.is_correct === 1)
+                : 0,
+          };
+          grouped.multiple.push(formatted);
+          break;
+        }
+
+        case "multiple_answer": {
+          const formatted: MultipleAnswerQuestion = {
+            ...base,
+            choices: q.choices.map((c) => c.text),
+            // array of correct choices
+            answer: q.choices
+              .map((c, i) => (c.is_correct === 1 ? i : -1))
+              .filter((i) => i !== -1),
+          };
+          grouped.multiple_answer.push(formatted);
+          break;
+        }
+
+        case "essay": {
+          const formatted: EssayQuestion = {
+            ...base,
+            answer: q.answer ?? "",
+          };
+          grouped.essay.push(formatted);
+          break;
+        }
+
+        case "code": {
+          const formatted: CodeQuestion = {
+            ...base,
+            answer: q.answer ?? "",
+          };
+          grouped.code.push(formatted);
+          break;
+        }
+      }
+    }
+    setQuestions(grouped);
+  }, [pageProps?.test]);
+  
+  useEffect(() => {
     form.reset(defaultValues);
   }, [form, defaultValues, selectedType]);
 
@@ -118,7 +215,7 @@ export default function QuestionCreator() {
         multiple: [],
         multiple_answer: [],
         essay: [],
-        code: [] 
+        code: []
       }));
 
       setTitle("");
@@ -141,7 +238,7 @@ export default function QuestionCreator() {
       const { redirect, message } = response.data;
       router.visit(redirect, {
         data: message
-      }); 
+      });
     });
 
     return true;
@@ -169,11 +266,11 @@ export default function QuestionCreator() {
         tests = parsed.data;
       } else {
         setQuestions((prev) => ({
-         ...prev,
-         multiple: [],
-         multiple_answer: [],
-         essay: [],
-         code: [] 
+          ...prev,
+          multiple: [],
+          multiple_answer: [],
+          essay: [],
+          code: []
         }));
         setTitle("");
         setSettings(testSettingsSchema.parse({}));

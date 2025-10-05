@@ -29,8 +29,10 @@ class TestController extends Controller
             'questions.choices',
             'questions.answer'
         ])->findOrFail($id);
-
-        return response()->json($test);
+        
+        return Inertia::render('test/creator', [
+            'test' => $test,
+        ]);
     }
 
     public function store(StoreTestRequest $request)

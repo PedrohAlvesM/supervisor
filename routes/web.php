@@ -20,3 +20,4 @@ Route::get('/404', fn () => Inertia::render('notFound'))->name('404');
 Route::post('/signup', [UserController::class, 'store']);
 Route::post('/login', [UserController::class, 'login']);
 Route::post('/test/create', [TestController::class, 'store']);
+Route::get('/test/create/{id}', [TestController::class, 'show'])->name('test.create');
