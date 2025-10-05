@@ -29,23 +29,23 @@ class StoreTestRequest extends FormRequest
             'settings.randomizeQuestions' => 'required|boolean',
             'settings.blockCopyPaste' => 'required|boolean',
 
-            'multipleChoiceQuestions' => 'array',
-            'multipleChoiceQuestions.*.statement' => 'required|string|min:3',
-            'multipleChoiceQuestions.*.answer' => 'required|integer',
-            'multipleChoiceQuestions.*.choices' => 'required|array|min:2',
-            'multipleChoiceQuestions.*.choices.*.text' => 'required|string',
+            'MultipleChoiceQuestions' => 'array',
+            'MultipleChoiceQuestions.*.statement' => 'required|string|min:3',
+            'MultipleChoiceQuestions.*.answer' => 'required|integer',
+            'MultipleChoiceQuestions.*.choices' => 'required|array|min:2',
+            'MultipleChoiceQuestions.*.choices.*.value' => 'required|string',
 
-            'multipleAnswerQuestions' => 'array',
-            'multipleAnswerQuestions.*.statement' => 'required|string|min:3',
-            'multipleAnswerQuestions.*.answer' => 'required|array|min:1',
-            'multipleAnswerQuestions.*.choices' => 'required|array|min:2',
-            'multipleAnswerQuestions.*.choices.*.text' => 'required|string',
+            'MultipleAnswerQuestions' => 'array',
+            'MultipleAnswerQuestions.*.statement' => 'required|string|min:3',
+            'MultipleAnswerQuestions.*.answer' => 'required|array|min:1',
+            'MultipleAnswerQuestions.*.choices' => 'required|array|min:2',
+            'MultipleAnswerQuestions.*.choices.*.value' => 'required|string',
 
-            'codeQuestions' => 'array',
-            'codeQuestions.*.statement' => 'required|string|min:3',
+            'CodeQuestions' => 'array',
+            'CodeQuestions.*.statement' => 'required|string|min:3',
 
-            'essayQuestions' => 'array',
-            'essayQuestions.*.statement' => 'required|string|min:3',
+            'EssayQuestions' => 'array',
+            'EssayQuestions.*.statement' => 'required|string|min:3',
         ];
     }
 }

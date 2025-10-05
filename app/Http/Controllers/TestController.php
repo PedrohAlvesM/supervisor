@@ -53,10 +53,10 @@ class TestController extends Controller
             ]);
             
             $questionController->storeMany($test, [
-                'multiple_choice_questions' => $data['multipleChoiceQuestions'] ?? [],
-                'multiple_answer_questions' => $data['multipleAnswerQuestions'] ?? [],
-                'code_questions' => $data['codeQuestions'] ?? [],
-                'essay_questions' => $data['essayQuestions'] ?? [],
+                'multiple_choice_questions' => $data['MultipleChoiceQuestions'] ?? [],
+                'multiple_answer_questions' => $data['MultipleAnswerQuestions'] ?? [],
+                'code_questions' => $data['CodeQuestions'] ?? [],
+                'essay_questions' => $data['EssayQuestions'] ?? [],
             ]);
             return $test;
         });

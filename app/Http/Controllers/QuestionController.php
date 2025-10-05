@@ -20,9 +20,9 @@ class QuestionController extends Controller
         foreach ($questions as $index => $q) {
             $question = $test->questions()->create([
                 'statement' => $q['statement'] ?? '',
-                'type' => 'multiple_choice',
+                'type' => 'multiple',
             ]);
-            $this->storeChoices($question, $q['choices'] ?? [], 'multiple_choice', $q['answer'] ?? null);
+            $this->storeChoices($question, $q['choices'] ?? [], 'multiple', $q['answer'] ?? null);
         }
     }
 
