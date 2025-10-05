@@ -52,10 +52,7 @@ export const testSettingsSchema = z.object({
   maxStudents: z.number().int().positive().default(1),
   
   randomizeQuestions: z.boolean().default(false),
- 
-  security: z.object({
-    blockCopyPaste: z.boolean().default(false),
-  }).default({ blockCopyPaste: false}),
+  blockCopyPaste: z.boolean().default(false),
 });
 
 export type TestSettings = z.infer<typeof testSettingsSchema>;

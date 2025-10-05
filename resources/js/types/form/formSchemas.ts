@@ -4,18 +4,20 @@ import { CodeQuestion, codeSchema, EssayQuestion, essaySchema, MultipleAnswerQue
 //modified schemas to use in RHF
 export const multipleChoiceFormSchema = multipleChoiceSchema.extend({
   choices: z.array(z.object({ value: z.string().min(1) })).min(2),
+  id: z.string().optional(),
 });
 export type MultipleChoiceQuestionForm = z.infer<typeof multipleChoiceFormSchema>;
 
 export const multipleAnswerFormSchema = multipleAnswerSchema.extend({
   choices: z.array(z.object({ value: z.string().min(1) })).min(2),
+  id: z.string().optional(),
 });
 export type MultipleAnswerQuestionForm = z.infer<typeof multipleAnswerFormSchema>;
 
-export const essayForm = essaySchema.omit({answer: true});
+export const essayForm = essaySchema.omit({answer: true}).extend({id: z.string().optional()});
 export type EssayQuestionForm = z.infer<typeof essayForm>;
 
-export const codeForm = codeSchema.omit({answer: true});
+export const codeForm = codeSchema.omit({answer: true}).extend({id: z.string().optional()});
 export type CodeQuestionForm = z.infer<typeof codeForm>;
 
 export const testSettingsFormSchema = z.object({
@@ -23,11 +25,27 @@ export const testSettingsFormSchema = z.object({
   maxStudents: z.string().default(""),
 
   randomizeQuestions: z.boolean().default(false),
-
-  security: z.object({
-    blockCopyPaste: z.boolean().default(false),
-  }).default({ blockCopyPaste: false}),
+  blockCopyPaste: z.boolean().default(false),
 });
+export type TestSettingsForm = z.infer<typeof testSettingsFormSchema>;
+
+export const testFormSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, "Nome da prova é obrigatório"),
+  MultipleChoiceQuestions: z.array(multipleChoiceFormSchema),
+  MultipleAnswerQuestions: z.array(multipleAnswerFormSchema),
+  EssayQuestions: z.array(essayForm),
+  CodeQuestions: z.array(codeForm),
+});
+
+export const fullTestFormSchema = testFormSchema.merge(
+  z.object({
+    settings: testSettingsFormSchema,
+  })
+);
+
+export type FullTestForm = z.infer<typeof fullTestFormSchema>;
+
 
 export const userSchema = z
   .object({
@@ -54,9 +72,6 @@ export const userSchema = z
 
 export type UserForm = z.infer<typeof userSchema>;
 
-
-export type TestSettingsForm = z.infer<typeof testSettingsFormSchema>;
-
 //functions to transform the RHF schemas to base schemas
 
 export function multipleChoiceFormToDomain(form: MultipleChoiceQuestionForm): MultipleChoiceQuestion {
@@ -70,7 +85,8 @@ export function multipleChoiceFormToDomain(form: MultipleChoiceQuestionForm): Mu
 
 export function multipleChoiceDomainToForm(domain: MultipleChoiceQuestion): MultipleChoiceQuestionForm {
   return {
-    ...domain,
+    statement: domain.statement,
+    answer: domain.answer,
     choices: domain.choices.map(c => ({ value: c })),
   };
 }
@@ -86,7 +102,8 @@ export function multipleAnswerFormToDomain(form: MultipleAnswerQuestionForm): Mu
 
 export function multipleAnswerDomainToForm(domain: MultipleAnswerQuestion): MultipleAnswerQuestionForm {
   return {
-    ...domain,
+    statement: domain.statement,
+    answer: domain.answer,
     choices: domain.choices.map(c => ({ value: c })),
   };
 }
@@ -98,12 +115,22 @@ export function essayFormToDomain(data: EssayQuestionForm): EssayQuestion {
     answer: "", 
   };
 }
+export function essayDomainToForm(data: EssayQuestion): EssayQuestionForm {
+  return {
+    statement: data.statement,
+  };
+}
 
 export function codeFormToDomain(data: CodeQuestionForm): CodeQuestion {
   return {
     id: crypto.randomUUID(),
     statement: data.statement,
     answer: "",
+  };
+}
+export function codeDomainToForm(data: CodeQuestion): CodeQuestionForm {
+  return {
+    statement: data.statement,
   };
 }
 
@@ -113,7 +140,15 @@ export function formToDomainSettings(form: TestSettingsForm): TestSettings {
     maxStudents: form.maxStudents ? Number(form.maxStudents) : 1,
 
     randomizeQuestions: form.randomizeQuestions,
-
-    security: form.security,
+    blockCopyPaste: form.blockCopyPaste,
   });
+}
+export function settingsDomainToForm(data: TestSettings): TestSettingsForm {
+  return {
+    timeLimit: data.timeLimit ? String(data.timeLimit) : "",
+    maxStudents: data.maxStudents ? String(data.maxStudents) : "",
+    
+    randomizeQuestions: data.randomizeQuestions,
+    blockCopyPaste: data.blockCopyPaste,
+  };
 }

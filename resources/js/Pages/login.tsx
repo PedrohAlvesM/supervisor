@@ -25,7 +25,7 @@ export default function Login() {
     <>
       <HeaderLogo/>
       <div className="w-full min-h-screen flex flex-col items-center justify-center">
-        <h2 className="h-full text-2xl font-bold mb-6 text-center">Criar Conta</h2>
+        <h2 className="h-full text-2xl font-bold mb-6 text-center">Entrar</h2>
         <form method='POST' action='/login' className="w-1/2 p-5 border rounded-xl shadow-lg space-y-3">
           <input type="hidden" name="_token" value={document.querySelector('meta[name="csrf-token"]')!.getAttribute('content')!} />
           <div>
@@ -44,7 +44,7 @@ export default function Login() {
             type="submit"
             className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 transition"
           >
-            Criar conta
+            Entrar
           </button>
 
         </form>

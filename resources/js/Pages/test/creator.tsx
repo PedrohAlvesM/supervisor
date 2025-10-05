@@ -7,13 +7,15 @@ import MultipleAnswerEditor from "@/Components/question/editor/multipleAnswerEdi
 import EssayEditor from "@/Components/question/editor/essayQuestionEditor";
 import CodeEditor from "@/Components/question/editor/codeEditor";
 import { CodeQuestion, EssayQuestion, fullTestSchema, MultipleAnswerQuestion, MultipleChoiceQuestion, QType, qTypeSchema, testSchema, TestSettings, testSettingsSchema } from "@/types/test";
-import { codeForm, codeFormToDomain, CodeQuestionForm, essayForm, essayFormToDomain, EssayQuestionForm, formToDomainSettings, multipleAnswerFormSchema, multipleAnswerFormToDomain, MultipleAnswerQuestionForm, multipleChoiceFormSchema, multipleChoiceFormToDomain, MultipleChoiceQuestionForm, TestSettingsForm, testSettingsFormSchema } from "@/types/form/formSchemas";
+import { codeDomainToForm, codeForm, codeFormToDomain, CodeQuestionForm, essayDomainToForm, essayForm, essayFormToDomain, EssayQuestionForm, formToDomainSettings, FullTestForm, fullTestFormSchema, multipleAnswerDomainToForm, multipleAnswerFormSchema, multipleAnswerFormToDomain, MultipleAnswerQuestionForm, multipleChoiceDomainToForm, multipleChoiceFormSchema, multipleChoiceFormToDomain, MultipleChoiceQuestionForm, settingsDomainToForm, TestSettingsForm, testSettingsFormSchema } from "@/types/form/formSchemas";
 import QuestionViewer from "@/Components/question/questionViewer";
 import InputField from "@/Components/form/inputField";
 import z from "zod";
 import SideBarMenu from "@/Components/sideBarMenu";
 import HeaderLogo from "@/Components/headerLogo";
 import SettingsModal from "@/Components/question/settingsModal";
+import axios, { AxiosError } from "axios";
+import { router } from "@inertiajs/react";
 
 export default function QuestionCreator() {
   const [questions, setQuestions] = useState<{
@@ -89,7 +91,63 @@ export default function QuestionCreator() {
     form.reset(defaultValues);
   }, [form, defaultValues, selectedType]);
 
-  function saveTest() {
+  async function saveTest() {
+    if (
+      questions.code.length === 0 &&
+      questions.essay.length === 0 &&
+      questions.multiple.length === 0 &&
+      questions.multiple_answer.length === 0 &&
+      title.length > 0
+    ) {
+      return false;
+    }
+
+    const newTest = fullTestSchema.safeParse({
+      id: ID.current,
+      name: title,
+      MultipleChoiceQuestions: questions.multiple,
+      MultipleAnswerQuestions: questions.multiple_answer,
+      EssayQuestions: questions.essay,
+      CodeQuestions: questions.code,
+      settings: settings,
+    });
+
+    if (newTest.error) {
+      setQuestions((prev) => ({
+        ...prev,
+        multiple: [],
+        multiple_answer: [],
+        essay: [],
+        code: [] 
+      }));
+
+      setTitle("");
+      setSettings(testSettingsSchema.parse({}));
+      return false;
+    }
+
+    const temp: FullTestForm = {
+      MultipleChoiceQuestions: newTest.data.MultipleChoiceQuestions.map((q) => multipleChoiceDomainToForm(q)),
+      MultipleAnswerQuestions: newTest.data.MultipleAnswerQuestions.map((q) => multipleAnswerDomainToForm(q)),
+      CodeQuestions: newTest.data.CodeQuestions.map((q) => codeDomainToForm(q)),
+      EssayQuestions: newTest.data.EssayQuestions.map((q) => essayDomainToForm(q)),
+      name: newTest.data.name,
+      settings: settingsDomainToForm(settings),
+    }
+
+    await axios.post('/test/create', {
+      ...temp,
+    }).then(response => {
+      const { redirect, message } = response.data;
+      router.visit(redirect, {
+        data: message
+      }); 
+    });
+
+    return true;
+  }
+
+  function saveTestLocal() {
     if (
       questions.code.length === 0 &&
       questions.essay.length === 0 &&
@@ -169,7 +227,6 @@ export default function QuestionCreator() {
         code: [...prev.code, domain],
       }));
     }
-    form.reset(defaultValues);
   };
 
   return (
@@ -180,9 +237,12 @@ export default function QuestionCreator() {
         open={openSettings}
         initialValues={settings}
         onClose={() => setOpenSettings(false)}
-        onSave={(formValues) => {
+        onSave={async (formValues) => {
           setSettings(formToDomainSettings(formValues))
-          saveTest();
+          if (await saveTest()) {
+            saveTestLocal();
+          }
+          form.reset();
         }
         }
       />
