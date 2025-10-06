@@ -11,9 +11,10 @@ import { QType } from "@/types/test";
 interface QuestionViewerProps {
   test: Test;
   onRemove: (id: string, type: QType) => void;
+  onEdit: (type: QType, question: MultipleChoiceQuestion | MultipleAnswerQuestion | CodeQuestion | EssayQuestion) => void;
 }
 
-export default function QuestionViewer({ test, onRemove }: QuestionViewerProps) {
+export default function QuestionViewer({ test, onRemove, onEdit }: QuestionViewerProps) {
   return (
     <div className="space-y-8">
       {test.MultipleChoiceQuestions.length > 0 && (
@@ -45,6 +46,7 @@ export default function QuestionViewer({ test, onRemove }: QuestionViewerProps) 
                   <div className="flex flex-col gap-2">
                     <button
                       className="px-2 py-1 rounded border text-sm"
+                      onClick={()=> onEdit('multiple', q)}
                     >
                       Editar
                     </button>
@@ -91,6 +93,7 @@ export default function QuestionViewer({ test, onRemove }: QuestionViewerProps) 
                   <div className="flex flex-col gap-2">
                     <button
                       className="px-2 py-1 rounded border text-sm"
+                      onClick={()=> onEdit('multiple_answer', q)}
                     >
                       Editar
                     </button>
@@ -121,6 +124,7 @@ export default function QuestionViewer({ test, onRemove }: QuestionViewerProps) 
                   <div className="flex flex-col gap-2">
                     <button
                       className="px-2 py-1 rounded border text-sm"
+                      onClick={()=> onEdit('essay', q)}
                     >
                       Editar
                     </button>
@@ -151,6 +155,7 @@ export default function QuestionViewer({ test, onRemove }: QuestionViewerProps) 
                   <div className="flex flex-col gap-2">
                     <button
                       className="px-2 py-1 rounded border text-sm"
+                      onClick={()=> onEdit('code', q)}
                     >
                       Editar
                     </button>

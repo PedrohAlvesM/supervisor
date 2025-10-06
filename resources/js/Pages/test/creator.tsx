@@ -53,6 +53,11 @@ export default function QuestionCreator() {
     code: [],
   });
 
+  const [editingQuestion, setEditingQuestion] = useState<{
+    type: QType;
+    data: MultipleChoiceQuestion | MultipleAnswerQuestion | CodeQuestion | EssayQuestion;
+  } | null>(null);
+
   const ID = useRef<string>(crypto.randomUUID());
 
   const [title, setTitle] = useState<string>("Prova sem nome");
@@ -109,6 +114,13 @@ export default function QuestionCreator() {
     defaultValues,
     mode: "onChange",
   });
+
+  useEffect(() => {
+    if (editingQuestion?.data) {
+      form.reset(editingQuestion.data);
+    }
+  }, [editingQuestion?.data]);
+
 
   useEffect(() => {
     if (!pageProps?.test) return;
@@ -186,6 +198,7 @@ export default function QuestionCreator() {
   
   useEffect(() => {
     form.reset(defaultValues);
+    setEditingQuestion(null);
   }, [form, defaultValues, selectedType]);
 
   async function saveTest() {
@@ -292,39 +305,62 @@ export default function QuestionCreator() {
     localStorage.setItem("tests", JSON.stringify(updatedTests));
   }
 
-  const onSubmit = (data: any) => {
-    if (selectedType === "multiple") {
-      const domain = multipleChoiceFormToDomain(data as MultipleChoiceQuestionForm);
-      setQuestions((prev) => ({
-        ...prev,
-        multiple: [...prev.multiple, domain],
-      }));
-    }
+const onSubmit = (data: any) => {
+  if (selectedType === "multiple") {
+    const domain = multipleChoiceFormToDomain(data as MultipleChoiceQuestionForm);
+    setQuestions((prev) => {
+      if (editingQuestion?.type === "multiple" && editingQuestion.data) {
+        const updated = prev.multiple.map((q) =>
+          q.id === editingQuestion.data.id ? { ...domain, id: q.id } : q
+        );
+        return { ...prev, multiple: updated };
+      }
+      return { ...prev, multiple: [...prev.multiple, domain] };
+    });
+  }
 
-    if (selectedType === "multiple_answer") {
-      const domain = multipleAnswerFormToDomain(data as MultipleAnswerQuestionForm);
-      setQuestions((prev) => ({
-        ...prev,
-        multiple_answer: [...prev.multiple_answer, domain],
-      }));
-    }
+  if (selectedType === "multiple_answer") {
+    const domain = multipleAnswerFormToDomain(data as MultipleAnswerQuestionForm);
+    setQuestions((prev) => {
+      if (editingQuestion?.type === "multiple_answer" && editingQuestion.data) {
+        const updated = prev.multiple_answer.map((q) =>
+          q.id === editingQuestion.data.id ? { ...domain, id: q.id } : q
+        );
+        return { ...prev, multiple_answer: updated };
+      }
+      return { ...prev, multiple_answer: [...prev.multiple_answer, domain] };
+    });
+  }
 
-    if (selectedType === "essay") {
-      const domain = essayFormToDomain(data as EssayQuestionForm);
-      setQuestions((prev) => ({
-        ...prev,
-        essay: [...prev.essay, domain],
-      }));
-    }
+  if (selectedType === "essay") {
+    const domain = essayFormToDomain(data as EssayQuestionForm);
+    setQuestions((prev) => {
+      if (editingQuestion?.type === "essay" && editingQuestion.data) {
+        const updated = prev.essay.map((q) =>
+          q.id === editingQuestion.data.id ? { ...domain, id: q.id } : q
+        );
+        return { ...prev, essay: updated };
+      }
+      return { ...prev, essay: [...prev.essay, domain] };
+    });
+  }
 
-    if (selectedType === "code") {
-      const domain = codeFormToDomain(data as CodeQuestionForm);
-      setQuestions((prev) => ({
-        ...prev,
-        code: [...prev.code, domain],
-      }));
-    }
-  };
+  if (selectedType === "code") {
+    const domain = codeFormToDomain(data as CodeQuestionForm);
+    setQuestions((prev) => {
+      if (editingQuestion?.type === "code" && editingQuestion.data) {
+        const updated = prev.code.map((q) =>
+          q.id === editingQuestion.data.id ? { ...domain, id: q.id } : q
+        );
+        return { ...prev, code: updated };
+      }
+      return { ...prev, code: [...prev.code, domain] };
+    });
+  }
+
+  form.reset(defaultValues);
+  setEditingQuestion(null);
+};
 
   return (
     <div className="w-full min-h-screen bg-background dark:bg-background-dark text-foreground dark:text-foreground-dark">
@@ -455,6 +491,12 @@ export default function QuestionCreator() {
               })
             );
           }}
+          onEdit={
+            (type: QType, question: MultipleChoiceQuestion | MultipleAnswerQuestion | CodeQuestion | EssayQuestion) => {
+              setSelectedType(type);
+              setEditingQuestion({ type, data: question });
+            }
+          }
         />
 
       </div>
