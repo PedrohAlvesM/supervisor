@@ -1,43 +1,50 @@
 import HeaderLogo from "@/Components/headerLogo";
 import SideBarMenu from "@/Components/sideBarMenu";
-import { FullTest, fullTestSchema, SavedTest, savedTestSchema } from "@/types/test";
+import { FullTest, fullTestSchema, SavedTest, savedTestSchema, TestSummary, testSummarySchema } from "@/types/test";
 import { Link, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
 import {PageProps, router} from '@inertiajs/core';
 import z from "zod";
+import axios from "axios";
+import ToastMessage from "@/Components/toastMessage";
 
 type CustomPageProps = PageProps & {
   user: { name: string; email: string };
 };
 
-const localTestsSchema = z.object({
-  id: z.number(),
-  instructor_id: z.number(),
-  name: z.string(),
-  updated_at: z.string().refine(
-    (val) => !isNaN(Date.parse(val))
-  ),
-  created_at: z.string().refine(
-    (val) => !isNaN(Date.parse(val))
-  )
-});
-type LocalTest = z.infer<typeof localTestsSchema>;
-
 export default function InstructorPanel() {
   const { user } = usePage<CustomPageProps>().props;
-  const [tests, setTests] = useState<LocalTest[] | undefined>();
+  const [tests, setTests] = useState<TestSummary[] | undefined>();
+
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastType, setToastType] = useState<"normal" | "warning" | "error">("normal");
 
   useEffect(() => {
     const rawTests = localStorage.getItem("tests");
-    const localTestsArraySchema = z.array(localTestsSchema);
+    const testSummaryArraySchema = z.array(testSummarySchema);
 
     if (rawTests) {
-      const parsed = localTestsArraySchema.safeParse(JSON.parse(rawTests));
+      const parsed = testSummaryArraySchema.safeParse(JSON.parse(rawTests));
       if (parsed.success) {
         setTests(parsed.data);
       }
     }
   }, []);
+  
+  function removeTestLocal(id: number) {
+    const rawTests = localStorage.getItem("tests");
+    const testSummaryArraySchema = z.array(testSummarySchema);
+  
+    if (rawTests) {
+      const parsed = testSummaryArraySchema.safeParse(JSON.parse(rawTests));
+      if (parsed.success) {
+        const updatedTests = parsed.data.filter((t) => t.id !== id);
+        localStorage.setItem('tests', JSON.stringify(updatedTests));
+        setTests(updatedTests);
+      }
+    }
+  }
 
   return (
     <div className="w-full min-h-screen bg-background dark:bg-background-dark text-foreground dark:text-foreground-dark">
@@ -82,7 +89,25 @@ export default function InstructorPanel() {
                     </button>
                   </td>
                   <td className="px-4 py-2">
-                    <button className="bg-error rounded px-4 py-2 text-white font-bold">
+                    <button 
+                      className="bg-error rounded px-4 py-2 text-white font-bold"
+                      onClick={async ()=> {
+                        await axios.delete(`/test/${test.id}`)
+                        .then((response) => {
+                          removeTestLocal(test.id);
+
+                          setToastMessage("Prova excluída com sucesso.");
+                          setToastType("normal");
+                          setShowToast(true);
+                        })
+                        .catch ((error) => {
+                          setToastMessage("Não foi possível excluir a prova.");
+                          setToastType("error");
+                          setShowToast(true);                          
+                          removeTestLocal(test.id);
+                        })
+                      }}
+                    >
                       Remover prova
                     </button>
                   </td>
@@ -98,6 +123,14 @@ export default function InstructorPanel() {
             Criar nova prova
           </Link>
         </section>
+        {showToast && 
+          <ToastMessage
+            message={toastMessage}
+            type={toastType}
+            duration={3000}
+            onClose={() => setShowToast(false)}
+          />
+        }
       </main>
     </div>
   );

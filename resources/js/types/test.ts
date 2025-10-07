@@ -94,3 +94,17 @@ export const savedTestSchema = z.object({
 });
 
 export type SavedTest = z.infer<typeof savedTestSchema>;
+
+export const testSummarySchema = z.object({
+  id: z.number(),
+  name: z.string().min(1),
+  instructor_id: z.number(),
+  updated_at: z.string().refine(
+    (val) => !isNaN(Date.parse(val))
+  ),
+  created_at: z.string().refine(
+    (val) => !isNaN(Date.parse(val))
+  )
+});
+
+export type TestSummary = z.infer<typeof testSummarySchema>;

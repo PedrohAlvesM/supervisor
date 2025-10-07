@@ -6,7 +6,7 @@ import MultipleChoiceEditor from "@/Components/question/editor/multipleChoiceEdi
 import MultipleAnswerEditor from "@/Components/question/editor/multipleAnswerEditor";
 import EssayEditor from "@/Components/question/editor/essayQuestionEditor";
 import CodeEditor from "@/Components/question/editor/codeEditor";
-import { CodeQuestion, EssayQuestion, fullTestSchema, MultipleAnswerQuestion, MultipleChoiceQuestion, QType, qTypeSchema, SavedTest, savedTestSchema, TestSettings, testSettingsSchema } from "@/types/test";
+import { CodeQuestion, EssayQuestion, fullTestSchema, MultipleAnswerQuestion, MultipleChoiceQuestion, QType, qTypeSchema, SavedTest, savedTestSchema, TestSettings, testSettingsSchema, TestSummary, testSummarySchema } from "@/types/test";
 import { codeDomainToForm, codeForm, codeFormToDomain, CodeQuestionForm, essayDomainToForm, essayForm, essayFormToDomain, EssayQuestionForm, formToDomainSettings, FullTestForm, fullTestFormSchema, multipleAnswerDomainToForm, multipleAnswerFormSchema, multipleAnswerFormToDomain, MultipleAnswerQuestionForm, multipleChoiceDomainToForm, multipleChoiceFormSchema, multipleChoiceFormToDomain, MultipleChoiceQuestionForm, settingsDomainToForm, TestSettingsForm, testSettingsFormSchema } from "@/types/form/formSchemas";
 import QuestionViewer from "@/Components/question/questionViewer";
 import InputField from "@/Components/form/inputField";
@@ -260,14 +260,14 @@ export default function QuestionCreator() {
     return true;
   }
 
-  function saveTestLocal(t: SavedTest) {
+  function saveTestLocal(t: TestSummary) {
     const rawTests = localStorage.getItem("tests");
-    const savedTestArraySchema = z.array(savedTestSchema);
+    const testSummaryArraySchema = z.array(testSummarySchema);
 
-    let tests: SavedTest[] = [];
+    let tests: TestSummary[] = [];
 
     if (rawTests) {
-      const parsed = savedTestArraySchema.safeParse(JSON.parse(rawTests));
+      const parsed = testSummaryArraySchema.safeParse(JSON.parse(rawTests));
       if (parsed.success) {
         tests = parsed.data;
       } else {

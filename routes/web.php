@@ -23,3 +23,4 @@ Route::post('/login', [UserController::class, 'login']);
 Route::post('/test/create', [TestController::class, 'store']);
 Route::get('/test/{id}/edit', [TestController::class, 'show'])->name('test.edit');
 Route::put('/test/{id}', [TestController::class, 'update'])->name('test.update');
+Route::delete('/test/{id}', [TestController::class, 'destroy'])->name('test.destroy');
