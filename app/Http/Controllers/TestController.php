@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTestRequest;
+use App\Http\Requests\UpdateTestRequest;
 use App\Models\Test;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ class TestController extends Controller
             'questions.choices',
             'questions.answer'
         ])->findOrFail($id);
-        
+
         return Inertia::render('test/creator', [
             'test' => $test,
         ]);
@@ -39,9 +40,9 @@ class TestController extends Controller
     {
         $data = $request->validated();
         $questionController = new QuestionController();
-        
+
         $test = DB::transaction(function () use ($data, $questionController) {
-            
+
             $test = Test::create([
                 'name' => $data['name'],
                 'instructor_id' => Auth::id()
@@ -53,7 +54,7 @@ class TestController extends Controller
                 'randomize_questions' => $data['settings']['randomizeQuestions'],
                 'block_copy_paste' => $data['settings']['blockCopyPaste'],
             ]);
-            
+
             $questionController->storeMany($test, [
                 'multiple_choice_questions' => $data['MultipleChoiceQuestions'] ?? [],
                 'multiple_answer_questions' => $data['MultipleAnswerQuestions'] ?? [],
@@ -64,66 +65,57 @@ class TestController extends Controller
         });
 
         return response()->json([
+            'test' => $test,
             'message' => "Prova '{$test->name}' criada com sucesso",
             'redirect' => route('instructor.panel'),
         ]);
     }
 
-    //overwrites the old questions
-    public function update(Request $request, $id)
+    public function update(UpdateTestRequest $request, int $id)
     {
-        $test = Test::where('instructor_id', $request->user()->id)->findOrFail($id);
+        $data = $request->validated();
+        if (empty($data)) return Response()->json(['message' => 'Não é possivel atualizar uma prova vazia', 
+                                                   'redirect' => route('instructor.panel')]);
 
-        $data = $request->validate([
-            'name' => 'sometimes|string|min:3',
-            'settings.time_limit' => 'sometimes|integer|min:1',
-            'settings.max_students' => 'sometimes|integer|min:1',
-            'settings.randomize_questions' => 'sometimes|boolean',
-            'settings.block_copy_paste' => 'sometimes|boolean',
+        $questionController = new QuestionController();
 
-            'questions' => 'sometimes|array|min:1',
-            'questions.*.text' => 'required_with:questions|string|min:3',
-            'questions.*.choices' => 'required_with:questions|array|min:2',
-            'questions.*.choices.*.text' => 'required|string',
-            'questions.*.answer_id' => 'nullable|integer'
-        ]);
+        $test = Test::with(['settings', 'questions'])->findOrFail($id);
 
-        return DB::transaction(function () use ($test, $data) {
-            if (isset($data['name'])) {
-                $test->update(['name' => $data['name']]);
-            }
+        $t = DB::transaction(function () use ($test, $data, $questionController) {
+            $test->update([
+                'name' => $data['name'] ?? $test->name,
+            ]);
 
             if (isset($data['settings'])) {
-                $test->settings()->update($data['settings']);
+                $test->settings->update([
+                    'time_limit' => $data['settings']['timeLimit'] ?? $test->settings->time_limit,
+                    'max_students' => $data['settings']['maxStudents'] ?? $test->settings->max_students,
+                    'randomize_questions' => $data['settings']['randomizeQuestions'] ?? $test->settings->randomize_questions,
+                    'block_copy_paste' => $data['settings']['blockCopyPaste'] ?? $test->settings->block_copy_paste,
+                ]);
             }
 
-            if (isset($data['questions'])) {
-                $test->questions()->delete();
+            $test->questions()->each(function ($question) {
+                $question->choices()->delete();
+            });
+            $test->questions()->delete();
 
-                foreach ($data['questions'] as $qData) {
-                    $question = $test->questions()->create([
-                        'text' => $qData['text'],
-                    ]);
+            $questionController->storeMany($test, [
+                'multiple_choice_questions' => $data['MultipleChoiceQuestions'] ?? [],
+                'multiple_answer_questions' => $data['MultipleAnswerQuestions'] ?? [],
+                'code_questions' => $data['CodeQuestions'] ?? [],
+                'essay_questions' => $data['EssayQuestions'] ?? [],
+            ]);
 
-                    $choices = [];
-                    foreach ($qData['choices'] as $choiceData) {
-                        $choices[] = $question->choices()->create([
-                            'text' => $choiceData['text'],
-                        ]);
-                    }
-
-                    if (!empty($qData['answer_id']) && isset($choices[$qData['answer_id']])) {
-                        $question->answer()->create([
-                            'choice_id' => $choices[$qData['answer_id']]->id
-                        ]);
-                    }
-                }
-            }
-
-            return response()->json($test->load('settings', 'questions.choices', 'questions.answer'));
+            return $test;
         });
-    }
 
+        return response()->json([
+            'test' => $t,
+            'message' => "Prova '{$test->name}' atualizada com sucesso!",
+            'redirect' => route('instructor.panel'),
+        ]);
+    }
     public function destroy(Request $request, $id)
     {
         $test = Test::where('instructor_id', $request->user()->id)->findOrFail($id);

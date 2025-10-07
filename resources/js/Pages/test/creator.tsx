@@ -6,7 +6,7 @@ import MultipleChoiceEditor from "@/Components/question/editor/multipleChoiceEdi
 import MultipleAnswerEditor from "@/Components/question/editor/multipleAnswerEditor";
 import EssayEditor from "@/Components/question/editor/essayQuestionEditor";
 import CodeEditor from "@/Components/question/editor/codeEditor";
-import { CodeQuestion, EssayQuestion, fullTestSchema, MultipleAnswerQuestion, MultipleChoiceQuestion, QType, qTypeSchema, testSchema, TestSettings, testSettingsSchema } from "@/types/test";
+import { CodeQuestion, EssayQuestion, fullTestSchema, MultipleAnswerQuestion, MultipleChoiceQuestion, QType, qTypeSchema, SavedTest, savedTestSchema, TestSettings, testSettingsSchema } from "@/types/test";
 import { codeDomainToForm, codeForm, codeFormToDomain, CodeQuestionForm, essayDomainToForm, essayForm, essayFormToDomain, EssayQuestionForm, formToDomainSettings, FullTestForm, fullTestFormSchema, multipleAnswerDomainToForm, multipleAnswerFormSchema, multipleAnswerFormToDomain, MultipleAnswerQuestionForm, multipleChoiceDomainToForm, multipleChoiceFormSchema, multipleChoiceFormToDomain, MultipleChoiceQuestionForm, settingsDomainToForm, TestSettingsForm, testSettingsFormSchema } from "@/types/form/formSchemas";
 import QuestionViewer from "@/Components/question/questionViewer";
 import InputField from "@/Components/form/inputField";
@@ -20,26 +20,12 @@ import { PageProps } from '@inertiajs/core';
 
 
 type CustomPageProps = PageProps & {
-  test?: {
-    id: number;
-    name: string;
-    settings: TestSettings;
-    questions: {
-      id: number;
-      type: QType;
-      statement: string;
-      choices: {
-        id: number;
-        text: string;
-        is_correct: number;
-      }[];
-      answer: any;
-    }[];
-  };
-};
+  test?: SavedTest
+}
 
 export default function QuestionCreator() {
   const pageProps = usePage<CustomPageProps>().props;
+  const [editingTest, setEditingTest] = useState<boolean>(false);
 
   const [questions, setQuestions] = useState<{
     multiple: MultipleChoiceQuestion[];
@@ -124,10 +110,11 @@ export default function QuestionCreator() {
 
   useEffect(() => {
     if (!pageProps?.test) return;
+    setEditingTest(true);
 
     const { name, settings, questions } = pageProps.test;
 
-    setTitle(name ?? "Prova sem nome");
+    setTitle(name);
 
     if (settings) {
       setSettings(testSettingsSchema.parse(settings));
@@ -245,10 +232,26 @@ export default function QuestionCreator() {
       settings: settingsDomainToForm(settings),
     }
 
+    if (editingTest) {
+      await axios.put(`/test/${pageProps.test?.id}`, {
+        ...temp,
+      }).then(response => {
+        const { redirect, message, test } = response.data;
+        saveTestLocal(test);
+
+        router.visit(redirect, {
+          data: message
+        });
+      });
+      return true;
+    }
+
     await axios.post('/test/create', {
       ...temp,
     }).then(response => {
-      const { redirect, message } = response.data;
+      const { redirect, message, test } = response.data;
+      saveTestLocal(test);
+      
       router.visit(redirect, {
         data: message
       });
@@ -257,24 +260,14 @@ export default function QuestionCreator() {
     return true;
   }
 
-  function saveTestLocal() {
-    if (
-      questions.code.length === 0 &&
-      questions.essay.length === 0 &&
-      questions.multiple.length === 0 &&
-      questions.multiple_answer.length === 0 &&
-      title.length > 0
-    ) {
-      return;
-    }
-
+  function saveTestLocal(t: SavedTest) {
     const rawTests = localStorage.getItem("tests");
-    const fullTestsArraySchema = z.array(fullTestSchema);
+    const savedTestArraySchema = z.array(savedTestSchema);
 
-    let tests: z.infer<typeof fullTestSchema>[] = [];
+    let tests: SavedTest[] = [];
 
     if (rawTests) {
-      const parsed = fullTestsArraySchema.safeParse(JSON.parse(rawTests));
+      const parsed = savedTestArraySchema.safeParse(JSON.parse(rawTests));
       if (parsed.success) {
         tests = parsed.data;
       } else {
@@ -291,17 +284,7 @@ export default function QuestionCreator() {
       }
     }
 
-    const newTest = fullTestSchema.parse({
-      id: ID.current,
-      name: title,
-      MultipleChoiceQuestions: questions.multiple,
-      MultipleAnswerQuestions: questions.multiple_answer,
-      EssayQuestions: questions.essay,
-      CodeQuestions: questions.code,
-      settings: settings,
-    });
-
-    const updatedTests = [...tests, newTest];
+    const updatedTests = [...tests, t];
     localStorage.setItem("tests", JSON.stringify(updatedTests));
   }
 
@@ -372,9 +355,7 @@ const onSubmit = (data: any) => {
         onClose={() => setOpenSettings(false)}
         onSave={async (formValues) => {
           setSettings(formToDomainSettings(formValues))
-          if (await saveTest()) {
-            saveTestLocal();
-          }
+          await saveTest();
           form.reset();
         }
         }

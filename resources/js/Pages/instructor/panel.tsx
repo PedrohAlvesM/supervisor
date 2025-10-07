@@ -1,25 +1,38 @@
 import HeaderLogo from "@/Components/headerLogo";
 import SideBarMenu from "@/Components/sideBarMenu";
-import { FullTest, fullTestSchema } from "@/types/test";
+import { FullTest, fullTestSchema, SavedTest, savedTestSchema } from "@/types/test";
 import { Link, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
-import {PageProps} from '@inertiajs/core';
+import {PageProps, router} from '@inertiajs/core';
 import z from "zod";
 
 type CustomPageProps = PageProps & {
   user: { name: string; email: string };
 };
 
+const localTestsSchema = z.object({
+  id: z.number(),
+  instructor_id: z.number(),
+  name: z.string(),
+  updated_at: z.string().refine(
+    (val) => !isNaN(Date.parse(val))
+  ),
+  created_at: z.string().refine(
+    (val) => !isNaN(Date.parse(val))
+  )
+});
+type LocalTest = z.infer<typeof localTestsSchema>;
+
 export default function InstructorPanel() {
   const { user } = usePage<CustomPageProps>().props;
-  const [tests, setTests] = useState<FullTest[] | undefined>();
+  const [tests, setTests] = useState<LocalTest[] | undefined>();
 
   useEffect(() => {
     const rawTests = localStorage.getItem("tests");
-    const fullTestsArraySchema = z.array(fullTestSchema);
+    const localTestsArraySchema = z.array(localTestsSchema);
 
     if (rawTests) {
-      const parsed = fullTestsArraySchema.safeParse(JSON.parse(rawTests));
+      const parsed = localTestsArraySchema.safeParse(JSON.parse(rawTests));
       if (parsed.success) {
         setTests(parsed.data);
       }
@@ -61,7 +74,10 @@ export default function InstructorPanel() {
                     </button>
                   </td>
                   <td className="px-4 py-2">
-                    <button className="bg-warning rounded px-4 py-2 text-white font-bold">
+                    <button 
+                      className="bg-warning rounded px-4 py-2 text-white font-bold"
+                      onClick={() => router.visit(`/test/${test.id}/edit`)}
+                    >
                       Editar prova
                     </button>
                   </td>
