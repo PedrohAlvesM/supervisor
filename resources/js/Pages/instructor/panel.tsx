@@ -1,50 +1,39 @@
 import HeaderLogo from "@/Components/headerLogo";
 import SideBarMenu from "@/Components/sideBarMenu";
-import { FullTest, fullTestSchema, SavedTest, savedTestSchema, TestSummary, testSummarySchema } from "@/types/test";
 import { Link, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
-import {PageProps, router} from '@inertiajs/core';
-import z from "zod";
-import axios from "axios";
+import { PageProps, router } from '@inertiajs/core';
 import ToastMessage from "@/Components/toastMessage";
+import ConfirmActionModal from "@/Components/confirmActionModal";
+import { useTests } from "@/hooks/useTest";
 
 type CustomPageProps = PageProps & {
-  user: { name: string; email: string };
+  user: {
+    name: string;
+    email: string;
+    id: number;
+  };
 };
 
 export default function InstructorPanel() {
   const { user } = usePage<CustomPageProps>().props;
-  const [tests, setTests] = useState<TestSummary[] | undefined>();
+  const { tests, error, deleteTest } = useTests();
 
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"normal" | "warning" | "error">("normal");
 
-  useEffect(() => {
-    const rawTests = localStorage.getItem("tests");
-    const testSummaryArraySchema = z.array(testSummarySchema);
+  const [showModal, setShowModal] = useState(false);
+  const [modalTitle, setModalTitle] = useState("");
+  const [deleteId, setDeleteId] = useState(0);
 
-    if (rawTests) {
-      const parsed = testSummaryArraySchema.safeParse(JSON.parse(rawTests));
-      if (parsed.success) {
-        setTests(parsed.data);
-      }
+  useEffect(() => {
+    if (error) {
+      setToastMessage(error);
+      setToastType("error");
+      setShowToast(true);
     }
-  }, []);
-  
-  function removeTestLocal(id: number) {
-    const rawTests = localStorage.getItem("tests");
-    const testSummaryArraySchema = z.array(testSummarySchema);
-  
-    if (rawTests) {
-      const parsed = testSummaryArraySchema.safeParse(JSON.parse(rawTests));
-      if (parsed.success) {
-        const updatedTests = parsed.data.filter((t) => t.id !== id);
-        localStorage.setItem('tests', JSON.stringify(updatedTests));
-        setTests(updatedTests);
-      }
-    }
-  }
+  }, [error]);
 
   return (
     <div className="w-full min-h-screen bg-background dark:bg-background-dark text-foreground dark:text-foreground-dark">
@@ -81,7 +70,7 @@ export default function InstructorPanel() {
                     </button>
                   </td>
                   <td className="px-4 py-2">
-                    <button 
+                    <button
                       className="bg-warning rounded px-4 py-2 text-white font-bold"
                       onClick={() => router.visit(`/test/${test.id}/edit`)}
                     >
@@ -89,23 +78,12 @@ export default function InstructorPanel() {
                     </button>
                   </td>
                   <td className="px-4 py-2">
-                    <button 
+                    <button
                       className="bg-error rounded px-4 py-2 text-white font-bold"
-                      onClick={async ()=> {
-                        await axios.delete(`/test/${test.id}`)
-                        .then((response) => {
-                          removeTestLocal(test.id);
-
-                          setToastMessage("Prova excluída com sucesso.");
-                          setToastType("normal");
-                          setShowToast(true);
-                        })
-                        .catch ((error) => {
-                          setToastMessage("Não foi possível excluir a prova.");
-                          setToastType("error");
-                          setShowToast(true);                          
-                          removeTestLocal(test.id);
-                        })
+                      onClick={() => {
+                        setModalTitle("Tem certeza que deseja deletar a Prova? Essa ação não poderá ser revertida.");
+                        setDeleteId(test.id);
+                        setShowModal(true);
                       }}
                     >
                       Remover prova
@@ -123,14 +101,34 @@ export default function InstructorPanel() {
             Criar nova prova
           </Link>
         </section>
-        {showToast && 
+        {showToast &&
           <ToastMessage
-            message={toastMessage}
+            message={error ?? toastMessage ?? ""}
             type={toastType}
             duration={3000}
             onClose={() => setShowToast(false)}
           />
         }
+
+        <ConfirmActionModal
+          isOpen={showModal}
+          title={modalTitle}
+          id={deleteId}
+          userId={user.id}
+          onConfirm={async () => {
+            const success = await deleteTest(deleteId);
+            if (success) {
+              setToastMessage("Prova deletada com sucesso.");
+              setToastType("normal");
+              setShowToast(true);
+            }
+          }}
+          onCancel={() => {
+            setDeleteId(0);
+            setModalTitle("");
+            setShowModal(false);
+          }}
+        />
       </main>
     </div>
   );

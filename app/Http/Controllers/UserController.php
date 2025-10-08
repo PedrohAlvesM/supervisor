@@ -34,13 +34,12 @@ class UserController extends Controller
         return redirect()->route('instructor.panel');
     }
 
-    // Mostra um usuário específico
-    public function show(User $user)
+    public function show($id)
     {
+        $user = User::find($id);
         return response()->json($user);
     }
 
-    // Atualiza um usuário
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
@@ -89,5 +88,25 @@ class UserController extends Controller
             return redirect()->route('instructor.panel');
         }
         return redirect()->back()->with('error', 'email or password incorrect.');
+    }
+
+    public function confirmUserByPassword(Request $request) {
+        $data = $request->validate([
+            'password' => ['required'],
+            'id' => ['required']
+        ]);
+
+        $user = User::find($data['id']);
+        
+        if (Hash::check($data['password'], $user->password)) {
+            return response()->json([
+                'success' => true,
+                'user' => $user
+            ]);
+        }
+        return response()->json([
+            'success' => false,
+            'user' => null
+        ]);
     }
 }

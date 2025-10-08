@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\TestFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -25,5 +26,12 @@ class Test extends Model
     public function settings(): HasOne
     {
         return $this->hasOne(TestSetting::class, 'test_id');
+    }
+
+    protected static function testFactory()
+
+    {
+
+        return TestFactory::new();
     }
 }

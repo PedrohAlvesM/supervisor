@@ -7,7 +7,7 @@ use Inertia\Inertia;
 
 Route::get('/login', fn () => Inertia::render('login'))->name('login');
 Route::get('/signup', fn () => Inertia::render('signUp'))->name('signup');
-Route::get('/', fn () => Inertia::render('root'))->name('root');
+Route::get('/', fn () => Inertia::render('login'))->name('login');
 Route::get('/instructor/panel', fn () => Inertia::render('instructor/panel'))->name('instructor.panel');
 Route::get('/instructor/profile', fn () => Inertia::render('instructor/profile'))->name('instructor.profile');
 Route::get('/instructor/tests', fn () => Inertia::render('instructor/testManager'))->name('instructor.tests');
@@ -24,3 +24,6 @@ Route::post('/test/create', [TestController::class, 'store']);
 Route::get('/test/{id}/edit', [TestController::class, 'show'])->name('test.edit');
 Route::put('/test/{id}', [TestController::class, 'update'])->name('test.update');
 Route::delete('/test/{id}', [TestController::class, 'destroy'])->name('test.destroy');
+Route::get('/test', [TestController::class, 'index']);
+
+Route::post('/user', [UserController::class, 'confirmUserByPassword']);
