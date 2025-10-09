@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RoomController;
 use App\Http\Controllers\TestController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -28,3 +29,6 @@ Route::get('/test', [TestController::class, 'index']);
 
 Route::post('/user', [UserController::class, 'confirmUserByPassword']);
 Route::put('/user/{id}', [UserController::class, 'update']);
+
+Route::post('/room', [RoomController::class, 'store']);
+Route::post('/room/{id}/join', [RoomController::class, 'join']);
