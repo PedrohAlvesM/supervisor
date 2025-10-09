@@ -3,9 +3,13 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Label from '@/Components/form/label';
 import InputField from '@/Components/form/inputField';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { userSchema } from '@/types/form/formSchemas';
 import HeaderLogo from '@/Components/headerLogo';
+import { PageProps } from "@inertiajs/core";
+import { useEffect, useState } from 'react';
+import ToastMessage from '@/Components/toastMessage';
+
 
 const signUpSchema = userSchema.omit({name: true, confirmPassword: true});
 

@@ -6,23 +6,28 @@ import HeaderLogo from "@/Components/headerLogo";
 import SideBarMenu from "@/Components/sideBarMenu";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { userSchema, UserForm } from "@/types/form/formSchemas";
+import { router, usePage } from "@inertiajs/react";
+import { PageProps } from "@inertiajs/core";
+import axios from "axios";
+import ToastMessage from "@/Components/toastMessage";
 
-const profileSchema = z.object({
-  fullName: z.string().min(1, "O nome completo é obrigatório"),
-  email: z.string().email("Digite um email válido"),
-  institution1: z.string().optional(),
-  institution2: z.string().optional(),
-  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
-  confirmPassword: z.string().min(6, "Confirme sua senha"),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "As senhas não coincidem",
-  path: ["confirmPassword"],
-});
-
-type ProfileFormData = z.infer<typeof profileSchema>;
+type CustomPageProps = PageProps & {
+  user: {
+    name: string;
+    email: string;
+    id: number;
+  };
+};
 
 export default function InstructorProfile() {
   const [isEditing, setIsEditing] = useState(false);
+  const { user } = usePage<CustomPageProps>().props;
+
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastType, setToastType] = useState<"normal" | "warning" | "error">("normal");
+
 
   const {
     register,
@@ -30,29 +35,46 @@ export default function InstructorProfile() {
     formState: { errors },
     reset,
     getValues,
-  } = useForm<ProfileFormData>({
-    resolver: zodResolver(profileSchema),
+  } = useForm<UserForm>({
+    resolver: zodResolver(userSchema),
     defaultValues: {
-      fullName: "",
+      name: "",
       email: "",
-      institution1: "",
-      institution2: "",
       password: "",
       confirmPassword: "",
     },
   });
 
   useEffect(() => {
-    reset(getValues());
-  }, [reset]);
-
-  function onSubmit(data: ProfileFormData) {
-    if (isEditing) {
-      console.log("Dados salvos:", data);
-      setIsEditing(false);
+    if (user) {
+      reset({
+        name: user.name || "",
+        email: user.email || "",
+        password: "",
+        confirmPassword: "",
+      });
     } else {
-      setIsEditing(true);
+      reset(getValues());
     }
+  }, [user, reset]);
+
+  async function onSubmit(data: UserForm) {    
+    await axios.put(`/user/${user.id}`, )
+    .then((response) => {
+      const { message, redirect } = response.data;
+      router.visit(redirect);
+    })
+      .catch((error => {
+        setToastMessage("Um erro inesperado aconteceu. Tente novamente.");
+        setToastType("error");
+        setShowToast(true);
+      }));
+
+    setIsEditing(false);
+  }
+
+  function handleEditClick() {
+    setIsEditing(true);
   }
 
   return (
@@ -69,37 +91,26 @@ export default function InstructorProfile() {
           className="w-full p-5 border rounded-tr-md shadow-lg space-y-3"
         >
           <div>
-            <Label htmlFor="fullName">Nome completo</Label>
-            <InputField {...register("fullName")} disabled={!isEditing} />
-            {errors.fullName && (
-              <p className="text-red-500 text-sm">{errors.fullName.message}</p>
+            <Label htmlFor="name">Nome completo</Label>
+            <InputField {...register("name", {disabled: !isEditing})} />
+            {errors.name && (
+              <p className="text-red-500 text-sm">{errors.name.message}</p>
             )}
           </div>
 
           <div>
             <Label htmlFor="email">Email</Label>
-            <InputField type="email" {...register("email")} disabled={!isEditing} />
+            <InputField type="email" {...register("email", {disabled: !isEditing})} />
             {errors.email && (
               <p className="text-red-500 text-sm">{errors.email.message}</p>
             )}
           </div>
 
           <div>
-            <Label htmlFor="institution1">Instituição de Ensino 1</Label>
-            <InputField {...register("institution1")} disabled={!isEditing} />
-          </div>
-
-          <div>
-            <Label htmlFor="institution2">Instituição de Ensino 2</Label>
-            <InputField {...register("institution2")} disabled={!isEditing} />
-          </div>
-
-          <div>
             <Label htmlFor="password">Senha</Label>
             <InputField
               type="password"
-              {...register("password")}
-              disabled={!isEditing}
+              {...register("password", {disabled: !isEditing})}
             />
             {errors.password && (
               <p className="text-red-500 text-sm">{errors.password.message}</p>
@@ -110,8 +121,7 @@ export default function InstructorProfile() {
             <Label htmlFor="confirmPassword">Confirmar Senha</Label>
             <InputField
               type="password"
-              {...register("confirmPassword")}
-              disabled={!isEditing}
+              {...register("confirmPassword", {disabled: !isEditing})}
             />
             {errors.confirmPassword && (
               <p className="text-red-500 text-sm">
@@ -120,14 +130,34 @@ export default function InstructorProfile() {
             )}
           </div>
 
-          <button
-            type="submit"
-            className="w-full bg-main text-white p-2 rounded-md hover:bg-main_hover transition"
-          >
-            {isEditing ? "Salvar dados" : "Alterar dados"}
-          </button>
+          {!isEditing ? (
+            <button
+              type="button"
+              className="w-full bg-main text-white p-2 rounded-md hover:bg-main_hover transition"
+              onClick={handleEditClick}
+            >
+              Alterar dados
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="w-full bg-main text-white p-2 rounded-md hover:bg-main_hover transition"
+            >
+              Salvar dados
+            </button>
+          )}
         </form>
       </main>
+
+      {showToast &&
+        <ToastMessage
+          message={toastMessage ?? ""}
+          type={toastType}
+          duration={3000}
+          onClose={() => setShowToast(false)}
+        />
+      }
+      
     </div>
   );
 }

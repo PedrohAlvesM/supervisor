@@ -27,3 +27,4 @@ Route::delete('/test/{id}', [TestController::class, 'destroy'])->name('test.dest
 Route::get('/test', [TestController::class, 'index']);
 
 Route::post('/user', [UserController::class, 'confirmUserByPassword']);
+Route::put('/user/{id}', [UserController::class, 'update']);

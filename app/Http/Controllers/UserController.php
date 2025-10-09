@@ -40,8 +40,10 @@ class UserController extends Controller
         return response()->json($user);
     }
 
-    public function update(Request $request, User $user)
+    public function update(Request $request, $id)
     {
+        $user = User::findOrFail($id);
+
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
             'email'    => 'sometimes|required|email|unique:users,email,' . $user->id,
@@ -62,12 +64,13 @@ class UserController extends Controller
 
         $user->save();
 
-        return Inertia('instructor/panel', [
-            //also return saved the tests
+        Auth::logout();
+        return response()->json([
+            'message' => "Dados atualizados com sucesso",
+            'redirect' => route('login'),
         ]);
     }
 
-    // Deleta um usuário
     public function destroy(User $user)
     {
         $user->delete();
