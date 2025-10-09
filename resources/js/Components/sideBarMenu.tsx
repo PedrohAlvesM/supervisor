@@ -26,15 +26,15 @@ export default function SidebarMenu() {
         </div>
         <nav className="flex flex-col gap-4 w-full">
           <div className="w-full flex items-center justify-between">
-            <Notebook size={24} color={theme === "white" ? "#0f1c3f" : "#e0e6ff"}/> {/*foreground light or dark*/}
+            <Notebook size={24} color={theme === "black" ? "#e0e6ff" : "#0f1c3f"}/> {/*foreground light or dark*/}
             <Link href="/instructor/panel" className="w-full rounded px-4 py-2 font-semibold text-foreground dark:text-foreground-dark">Provas</Link>
           </div>
           <div className="w-full flex items-center justify-between">
-            <User2 size={24} color={theme === "white" ? "#0f1c3f" : "#e0e6ff"}/> {/*foreground light or dark*/}
+            <User2 size={24} color={theme === "black" ? "#e0e6ff" : "#0f1c3f"}/> {/*foreground light or dark*/}
             <Link href="/instructor/profile" className="w-full rounded px-4 py-2 font-semibold text-foreground dark:text-foreground-dark">Perfil</Link>
           </div>
           <div className="w-full flex items-center justify-between">
-            <Settings size={24} color={theme === "white" ? "#0f1c3f" : "#e0e6ff"}/> {/*foreground light or dark*/}
+            <Settings size={24} color={theme === "black" ? "#e0e6ff" : "#0f1c3f"}/> {/*foreground light or dark*/}
             <Link href="/instructor/settings" className="w-full rounded px-4 py-2 font-semibold text-foreground dark:text-foreground-dark">Configurações</Link>
           </div>
         </nav>

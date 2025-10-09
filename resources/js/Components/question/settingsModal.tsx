@@ -82,12 +82,12 @@ export default function SettingsModal({
           <fieldset className="border rounded p-3">
             <legend className="text-sm font-medium">Segurança</legend>
             <div className="flex items-center gap-2">
-              <input type="checkbox" {...register("security.blockCopyPaste")}  />
+              <input type="checkbox" {...register("blockCopyPaste")}  />
               <label>Bloquear copiar/colar</label>
             </div>
-            {errors.security && (
+            {errors && (
               <p className="text-error text-sm mt-1">
-                {errors.security.blockCopyPaste?.message}
+                {errors.blockCopyPaste?.message}
               </p>
             )}
           </fieldset>
@@ -96,13 +96,13 @@ export default function SettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded border"
+              className="px-4 py-2 rounded border bg-gray-300 hover:bg-gray-400"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded bg-main text-white"
+              className="px-4 py-2 rounded bg-main hover:bg-main_hover text-white"
             >
               Salvar
             </button>

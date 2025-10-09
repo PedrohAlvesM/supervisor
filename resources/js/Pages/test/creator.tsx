@@ -428,7 +428,7 @@ const onSubmit = (data: any) => {
 
           <button
             type="submit"
-            className="px-4 py-2 bg-main text-white rounded hover:bg-main/90"
+            className="px-4 py-2 bg-main text-white rounded hover:bg-main_hover"
           >
             Confirmar Questão
           </button>
@@ -448,7 +448,7 @@ const onSubmit = (data: any) => {
 
               setOpenSettings(true);
             }}
-            className="px-4 py-2 bg-main text-white rounded hover:bg-main/90 float-right"
+            className="px-4 py-2 bg-success text-white rounded float-right"
           >
             Confirmar prova
           </button>

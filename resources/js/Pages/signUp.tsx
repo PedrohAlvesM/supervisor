@@ -22,7 +22,7 @@ export default function SignUp() {
     <>
       <HeaderLogo/>
       
-      <div className="w-full min-h-screen flex flex-col items-center justify-center">
+      <div className="w-full min-h-[calc(100vh-60px)] flex flex-col items-center justify-center">
         <h2 className="h-full text-2xl font-bold mb-6 text-center">Criar Conta</h2>
         <form method='POST' action='/signup' className="w-1/2 p-5 border rounded-xl shadow-lg space-y-3">
           <input type="hidden" name="_token" value={document.querySelector('meta[name="csrf-token"]')!.getAttribute('content')!} />
@@ -52,7 +52,7 @@ export default function SignUp() {
 
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 transition"
+            className="w-full bg-main text-white p-2 rounded-md hover:bg-main_hover transition"
           >
             Criar conta
           </button>

@@ -41,10 +41,10 @@ export default function InstructorPanel() {
       <HeaderLogo />
       <main className="min-h-[calc(100vh-60px)] m-y-[60px] p-4">
         <h1 className="text-3xl md:text-1xl font-semibold text-foreground dark:text-foreground-dark tracking-tight mb-[30px]">
-          Bem-vindo, {user.name && user.name}!
+          Bem-Vindo, {user.name && user.name.split(" ")[0]}!
         </h1>
 
-        <section className="h-1/2 overflow-y-auto">
+        <section className="max-h-[50vh] overflow-y-auto mb-2">
           <h2 className="bg-main text-white px-4 py-2 font-bold rounded-tr-md">
             Provas
           </h2>
@@ -94,13 +94,15 @@ export default function InstructorPanel() {
             </tbody>
           </table>
 
-          <Link
-            href="/test/create"
-            className="bg-cyan-500 rounded px-4 py-2 text-white font-bold cursor-pointer"
-          >
-            Criar nova prova
-          </Link>
         </section>
+        
+        <Link
+          href="/test/create"
+          className="bg-main hover:bg-main_hover rounded text-white font-bold cursor-pointer px-4 py-2 block w-max"
+        >
+          Criar nova prova
+        </Link>
+
         {showToast &&
           <ToastMessage
             message={error ?? toastMessage ?? ""}

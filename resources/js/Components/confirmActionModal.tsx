@@ -81,7 +81,7 @@ export default function ConfirmActionModal({
           </button>
           <button
             onClick={handleConfirm}
-            className="px-4 py-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white transition"
+            className="px-4 py-2 rounded-lg bg-main hover:bg-main_hover text-white transition"
           >
             Confirmar
           </button>

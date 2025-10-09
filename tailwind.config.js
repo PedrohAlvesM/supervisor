@@ -18,6 +18,7 @@ export default {
             },
             colors: {
                 main: "#022a9b",
+                main_hover: "#1d4ed8",
 
                 success: "#22c55e",
                 warning: "#eab308",

@@ -122,7 +122,7 @@ export default function InstructorProfile() {
 
           <button
             type="submit"
-            className="w-full bg-main text-white p-2 rounded-md hover:bg-blue-500 transition"
+            className="w-full bg-main text-white p-2 rounded-md hover:bg-main_hover transition"
           >
             {isEditing ? "Salvar dados" : "Alterar dados"}
           </button>

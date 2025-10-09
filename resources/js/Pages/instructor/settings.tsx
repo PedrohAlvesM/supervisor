@@ -90,7 +90,7 @@ export default function Settings() {
         </section>
 
         <button
-          className="w-full bg-main text-white rounded px-4 py-2 font-bold transition"
+          className="w-full bg-main hover:bg-main_hover text-white rounded px-4 py-2 font-bold transition"
           onClick={handleSaveSettings}
         >
           Salvar
