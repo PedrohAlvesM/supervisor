@@ -26,14 +26,29 @@ export default function InstructorPanel() {
   const [showModal, setShowModal] = useState(false);
   const [modalTitle, setModalTitle] = useState("");
   const [deleteId, setDeleteId] = useState(0);
+  const [onConfirmFn, setOnConfirmFn] = useState<(id: number) => void>(() => (id: number) => {});
 
   useEffect(() => {
+    console.log(user);
     if (error) {
       setToastMessage(error);
       setToastType("error");
       setShowToast(true);
     }
-  }, [error]);
+  }, [error]); 
+
+  async function handleDeleteTest (id: number) {
+    const success = await deleteTest(id);
+    if (success) {
+      setToastMessage("Prova deletada com sucesso.");
+      setToastType("normal");
+      setShowToast(true);
+    } else {
+      setToastMessage("Prova não pode ser deletada.");
+      setToastType("error");
+      setShowToast(true);
+    }
+  }
 
   return (
     <div className="w-full min-h-screen bg-background dark:bg-background-dark text-foreground dark:text-foreground-dark">
@@ -65,7 +80,19 @@ export default function InstructorPanel() {
                 >
                   <td className="px-4 py-2 dark:border-none">{test.name}</td>
                   <td className="px-4 py-2">
-                    <button className="bg-success rounded px-4 py-2 text-white font-bold">
+                    <button 
+                      className="bg-success rounded px-4 py-2 text-white font-bold"
+                      onClick={() => {
+                        setModalTitle("Tem certeza que deseja aplicar a prova?");
+                        setOnConfirmFn( () => async (id: number) => {
+                          router.post('/room', {
+                            testId: test.id,
+                            name: user.name
+                          });
+                        })
+                        setShowModal(true);
+                      }}
+                    >
                       Aplicar prova
                     </button>
                   </td>
@@ -83,6 +110,7 @@ export default function InstructorPanel() {
                       onClick={() => {
                         setModalTitle("Tem certeza que deseja deletar a Prova? Essa ação não poderá ser revertida.");
                         setDeleteId(test.id);
+                        setOnConfirmFn(() => handleDeleteTest);
                         setShowModal(true);
                       }}
                     >
@@ -117,18 +145,12 @@ export default function InstructorPanel() {
           title={modalTitle}
           id={deleteId}
           userId={user.id}
-          onConfirm={async () => {
-            const success = await deleteTest(deleteId);
-            if (success) {
-              setToastMessage("Prova deletada com sucesso.");
-              setToastType("normal");
-              setShowToast(true);
-            }
-          }}
+          onConfirm={onConfirmFn}
           onCancel={() => {
             setDeleteId(0);
             setModalTitle("");
             setShowModal(false);
+            setOnConfirmFn(() => (id: number) => {});
           }}
         />
       </main>

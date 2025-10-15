@@ -124,4 +124,11 @@ class TestController extends Controller
 
         return response()->json(['message' => 'Test deleted successfully']);
     }
+
+    public function showFull($id) {
+        return Test::with([
+            'settings',
+            'questions.choices',
+        ])->find($id);
+    }
 }

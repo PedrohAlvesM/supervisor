@@ -11,6 +11,7 @@ class Question extends Model
 {
     protected $table = 'questions';
     protected $guarded = [];
+    protected $hidden = ['created_at','updated_at'];
 
     public function test(): BelongsTo
     {

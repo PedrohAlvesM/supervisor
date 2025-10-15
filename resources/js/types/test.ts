@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { iso, z } from "zod";
 
 export const multipleChoiceSchema = z.object({
   id: z.string(),
@@ -50,7 +50,7 @@ export type Test = z.infer<typeof testSchema>;
 export const testSettingsSchema = z.object({
   timeLimit: z.number().int().positive().default(1), // minutes
   maxStudents: z.number().int().positive().default(1),
-  
+
   randomizeQuestions: z.boolean().default(false),
   blockCopyPaste: z.boolean().default(false),
 });
@@ -68,43 +68,10 @@ export type FullTest = z.infer<typeof fullTestSchema>;
 export const qTypeSchema = z.enum(["multiple", "multiple_answer", "essay", "code"]);
 export type QType = z.infer<typeof qTypeSchema>;
 
-export const savedChoiceSchema = z.object({
-  id: z.number(),
-  text: z.string().min(1),
-  is_correct: z.number().int().min(0).max(1),
-});
-
-export type SavedChoice = z.infer<typeof savedChoiceSchema>;
-
-export const savedQuestionSchema = z.object({
-  id: z.number(),
-  type: qTypeSchema,
-  statement: z.string().min(1),
-  choices: z.array(savedChoiceSchema),
-  answer: z.any(), 
-});
-
-export type SavedQuestion = z.infer<typeof savedQuestionSchema>;
-
-export const savedTestSchema = z.object({
-  id: z.number(),
-  name: z.string().min(1),
-  settings: testSettingsSchema, 
-  questions: z.array(savedQuestionSchema),
-});
-
-export type SavedTest = z.infer<typeof savedTestSchema>;
-
 export const testSummarySchema = z.object({
   id: z.number(),
   name: z.string().min(1),
   instructor_id: z.number(),
-  updated_at: z.string().refine(
-    (val) => !isNaN(Date.parse(val))
-  ),
-  created_at: z.string().refine(
-    (val) => !isNaN(Date.parse(val))
-  )
 });
 
 export type TestSummary = z.infer<typeof testSummarySchema>;

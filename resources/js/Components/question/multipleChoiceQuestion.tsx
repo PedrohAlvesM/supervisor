@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ClientMessage } from '@/types/client';
-import { MultipleChoiceQuestionType } from '@/types/test';
+import { MultipleChoiceQuestion as MCQType } from '@/types/test';
 import { Socket } from 'socket.io-client';
 
 type CheckAnswer = (index: number[], correctIndex: number[]) => boolean;
 
-interface MultipleChoiceQuestionProps extends MultipleChoiceQuestionType {
-    statement: string;
+interface MultipleChoiceQuestionProps extends MCQType {
     socket: Socket | null;
-    CheckAnswer: CheckAnswer;
 }
 
-export default function MultipleChoiceQuestion({ statement, choices, indexCorrectChoice, socket, CheckAnswer }: MultipleChoiceQuestionProps) {
+export default function MultipleChoiceQuestion({ statement, choices, answer, socket }: MultipleChoiceQuestionProps) {
     const alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
     const name = Math.random();
     const [selected, setSelected] = useState<number>(0);
@@ -51,7 +49,7 @@ export default function MultipleChoiceQuestion({ statement, choices, indexCorrec
                     </li>
                 )
             })}
-            <button onClick={() => { alert(CheckAnswer([selected], [indexCorrectChoice])) }}>Check Answer</button>
+            <button onClick={() => {}}>Check Answer</button>
         </div>
     )
 }

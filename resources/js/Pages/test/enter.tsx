@@ -1,22 +1,69 @@
-import { useEffect, useRef } from "react"
-import { io, Socket } from "socket.io-client"
-import { Student } from "@/types/room"
+import { useEffect, useRef, useState } from "react"
+import HeaderLogo from "@/Components/headerLogo";
+import Label from "@/Components/form/label";
+import InputField from "@/Components/form/inputField";
+import { router, usePage } from "@inertiajs/react";
+import { PageProps } from "@inertiajs/core";
+
+type CustomPageProps = PageProps & {
+  success: boolean,
+  message: string
+};
+
 
 export default function EnterTest() {
   const pinRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState("");
+  const pageProps = usePage<CustomPageProps>().props;
+
+  useEffect(() => {
+    if (!pageProps.success) {
+      setMessage(pageProps.message);
+    }
+  }, []);
+
+  async function onSubmit() {
+    if (!pinRef.current?.value) return
+    if (!nameRef.current?.value) return
+
+    router.post(
+      `/room/${pinRef.current.value}/join`, { name: nameRef.current.value },
+    );
+
+    pinRef.current.value = "";
+    nameRef.current.value = "";
+  }
 
   return (
-    <section className="flex flex-col justify-center items-center w-full min-h-screen bg-gray-950 text-white">
-      <div className='w-auto h-[225px] flex flex-col justify-between items-center bg-white bg-opacity-30 backdrop-blur-md border border-white border-opacity-20 rounded-lg shadow-lg p-8'>
-        <label htmlFor="pin">PIN</label>
-        <input ref={pinRef} required id="pin" type="text" maxLength={10} className="border-black border text-black" />
+        <>
+      <HeaderLogo/>
+      <div className="w-full min-h-[calc(100vh-60px)] flex flex-col items-center justify-center">
+        <h2 className="h-full text-2xl font-bold mb-6 text-center">Entrar na sala</h2>
+        <div className="w-1/2 p-5 border rounded-xl shadow-lg space-y-3">
+          <div>
+            <Label htmlFor="email">PIN</Label>
+            <InputField ref={pinRef} required id="pin" type="text" maxLength={10}/>
+          </div>
 
-        <label htmlFor="name">Full Name</label>
-        <input ref={nameRef} value="" required id="name" type="text" maxLength={50} className="border-black border text-black" />
+          <div>
+            <Label htmlFor="name">Nome</Label>
+            <InputField ref={nameRef} required id="name" type="text" maxLength={50} />
+          </div>
 
-        <button className="bg-white w-full text-blue-500 rounded-xl">Enter Test</button>
+          {message !== "" 
+            && <p>{message}</p>
+          }
+
+          <button
+            className="w-full bg-main text-white p-2 rounded-md hover:bg-main_hover transition"
+            onClick={onSubmit}
+          >
+            Entrar
+          </button>
+
+        </div>
       </div>
-    </section>
+    </>
   )
 }

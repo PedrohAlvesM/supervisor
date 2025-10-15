@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ClientMessage } from '@/types/client';
-import { MultipleAnswerQuestionType } from '@/types/test';
+import { MultipleAnswerQuestion as MAQType } from '@/types/test';
 import { Socket } from 'socket.io-client';
 
 type CheckAnswer = (index: number[], correctIndex: number[]) => boolean;
 
-interface MultipleAnswerQuestionProps extends MultipleAnswerQuestionType {
+interface MultipleAnswerQuestionProps extends MAQType {
     socket: Socket | null;
-    CheckAnswer: CheckAnswer;
 }
 
-export default function MultipleAnswerQuestion({ statement, choices, indexCorrectChoices, socket, CheckAnswer }: MultipleAnswerQuestionProps) {
+export default function MultipleAnswerQuestion({ statement, choices, answer, socket }: MultipleAnswerQuestionProps) {
     const alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
     const name = Math.random();
     const [selected, setSelected] = useState<Set<number>>(() => new Set);
@@ -61,7 +60,7 @@ export default function MultipleAnswerQuestion({ statement, choices, indexCorrec
                     </li>
                 )
             })}
-            <button onClick={() => { alert(CheckAnswer([...selected], [...indexCorrectChoices])) }}>Check Answer</button>
+            <button onClick={() => {}}>Check Answer</button>
         </div>
     )
 }

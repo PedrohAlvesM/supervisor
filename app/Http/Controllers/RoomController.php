@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class RoomController extends Controller
 {
@@ -13,21 +13,20 @@ class RoomController extends Controller
     {
         $request->validate([
             'name' => 'required|string|min:1',
+            'testId' => 'required|integer'
         ]);
 
         try {
             $instructor = [
-                'id' => Str::random(8),
                 'name' => $request->input('name'),
             ];
-
-            $students = []; //students[student[idx]]
 
             $room = [
                 'id' => Str::random(8),
                 'status' => true,
-                'students' => $students,
+                'students' => new \stdClass(), //results in {} a empty map in TS
                 'instructor' => $instructor,
+                'test_id' => $request->get('testId')
             ];
 
             $roomKey = "room:{$room['id']}";
@@ -41,23 +40,17 @@ class RoomController extends Controller
 
             Redis::set($roomKey, json_encode($room));
 
-            if (config('app.debug')) {
-                Log::info("[API] New Room Created: " . json_encode($room));
-            }
+            $test = new TestController();
+            $t = $test->showFull($request->get('testId'));
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Room was created successfully',
-                'data' => $room['id'],
-            ], 200);
-
+            return Inertia::render('test/instructor', [
+                'test' => $t,
+                'roomId' => $room['id']
+            ]);
         } catch (\Exception $e) {
-            if (config('app.debug')) {
-                Log::error("[API] Unknown Error attempting to create a new Room: {$e->getMessage()}");
-            }
             return response()->json([
                 'success' => false,
-                'message' => 'Unknown Error'
+                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -70,20 +63,20 @@ class RoomController extends Controller
         ]);
 
         if (strlen($roomId) !== 8) {
-            return response()->json([
+            return Inertia::render('test/enter', [
                 'success' => false,
-                'message' => 'Invalid room ID'
-            ], 400);
+                'message' => 'ID da sala é inválido'
+            ]);
         }
 
         try {
             $roomKey = "room:{$roomId}";
 
             if (!Redis::exists($roomKey)) {
-                return response()->json([
+                return Inertia::render('test/enter', [
                     'success' => false,
-                    'message' => 'Room not found'
-                ], 404);
+                    'message' => 'Sala não encontrada'
+                ]);
             }
 
             $rawRoom = Redis::get($roomKey);
@@ -91,7 +84,6 @@ class RoomController extends Controller
 
             $student = [
                 'id' => Str::random(8),
-                'studentId' => $request->input('studentId'),
                 'name' => $request->input('name'),
             ];
 
@@ -99,23 +91,20 @@ class RoomController extends Controller
 
             Redis::set($roomKey, json_encode($room));
 
-            if (config('app.debug')) {
-                Log::info("[API] New Student joined Room {$roomId}");
-            }
+            $testController = new TestController();
+            $test = $testController->showFull($room['test_id']);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Connected to Room successfully',
-            ], 200);
-
+            return Inertia::render('test/student', 
+                    [
+                        'test' => $test,
+                        'instructorId' => $room['instructor']['id'],
+                        'roomId' => $room['id']
+                    ]);
         } catch (\Exception $e) {
-            if (config('app.debug')) {
-                Log::error("[API] Unknown Error attempting to join Room: {$e->getMessage()}");
-            }
-            return response()->json([
+            return Inertia::render('test/enter', [
                 'success' => false,
-                'message' => 'Unknown Error'
-            ], 500);
+                'message' => 'Erro desconhecido'
+            ]);
         }
     }
 }

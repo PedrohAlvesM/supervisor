@@ -6,7 +6,7 @@ import MultipleChoiceEditor from "@/Components/question/editor/multipleChoiceEdi
 import MultipleAnswerEditor from "@/Components/question/editor/multipleAnswerEditor";
 import EssayEditor from "@/Components/question/editor/essayQuestionEditor";
 import CodeEditor from "@/Components/question/editor/codeEditor";
-import { CodeQuestion, EssayQuestion, fullTestSchema, MultipleAnswerQuestion, MultipleChoiceQuestion, QType, qTypeSchema, SavedTest, savedTestSchema, TestSettings, testSettingsSchema, TestSummary, testSummarySchema } from "@/types/test";
+import { CodeQuestion, EssayQuestion, fullTestSchema, MultipleAnswerQuestion, MultipleChoiceQuestion, QType, qTypeSchema, TestSettings, testSettingsSchema, TestSummary, testSummarySchema } from "@/types/test";
 import { codeDomainToForm, codeForm, codeFormToDomain, CodeQuestionForm, essayDomainToForm, essayForm, essayFormToDomain, EssayQuestionForm, formToDomainSettings, FullTestForm, fullTestFormSchema, multipleAnswerDomainToForm, multipleAnswerFormSchema, multipleAnswerFormToDomain, MultipleAnswerQuestionForm, multipleChoiceDomainToForm, multipleChoiceFormSchema, multipleChoiceFormToDomain, MultipleChoiceQuestionForm, settingsDomainToForm, TestSettingsForm, testSettingsFormSchema } from "@/types/form/formSchemas";
 import QuestionViewer from "@/Components/question/questionViewer";
 import InputField from "@/Components/form/inputField";
@@ -17,6 +17,7 @@ import SettingsModal from "@/Components/question/settingsModal";
 import axios, { AxiosError } from "axios";
 import { router, usePage } from "@inertiajs/react";
 import { PageProps } from '@inertiajs/core';
+import { SavedTest } from "@/types/saved/savedSchemas";
 
 
 type CustomPageProps = PageProps & {
@@ -140,8 +141,8 @@ export default function QuestionCreator() {
             choices: q.choices.map((c) => c.text),
             // get the index of the correct choice
             answer:
-              q.choices.findIndex((c) => c.is_correct === 1) !== -1
-                ? q.choices.findIndex((c) => c.is_correct === 1)
+              q.choices.findIndex((c) => Number(c.is_correct) === 1) !== -1
+                ? q.choices.findIndex((c) => Number(c.is_correct) === 1)
                 : 0,
           };
           grouped.multiple.push(formatted);
@@ -154,7 +155,7 @@ export default function QuestionCreator() {
             choices: q.choices.map((c) => c.text),
             // array of correct choices
             answer: q.choices
-              .map((c, i) => (c.is_correct === 1 ? i : -1))
+              .map((c, i) => (c.is_correct ? i : -1))
               .filter((i) => i !== -1),
           };
           grouped.multiple_answer.push(formatted);

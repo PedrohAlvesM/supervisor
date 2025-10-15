@@ -1,19 +1,19 @@
 import { ClientMessage } from "@/types/client";
-import { EssayQuestionType } from "@/types/test";
+import { EssayQuestion as EQType } from "@/types/test";
 import { useEffect } from "react";
 import { Socket } from "socket.io-client";
 
-interface EssayQuestionProps extends EssayQuestionType {
+interface EssayQuestionProps extends EQType {
   index: number;
   answers: string[];
   socket: Socket | null;
-  setAnswers: (text: string[]) => void;
 }
 
 
-export default function EssayQuestion({ statement, answers, index, socket, setAnswers }: EssayQuestionProps) {
+export default function EssayQuestion({ statement, answers, index, socket }: EssayQuestionProps) {
   const name = Math.random();
   useEffect(() => {
+    console.log(socket);
     socket?.on("receive_instructor_message", (msg) => {
       console.log("Instructor says:", msg);
     });
@@ -24,11 +24,12 @@ export default function EssayQuestion({ statement, answers, index, socket, setAn
   }, [socket]);
 
   const sendDataToServer = (data: string) => {
+    console.log(socket);
     const message: ClientMessage = {
       questionType: 'EssayQuestion',
       data: data
     }
-    socket?.emit("student_message", { roomId: "", message });
+    socket?.emit("student_message", { roomId: "dQF9Z396", message });
   }
 
   return (
@@ -38,7 +39,6 @@ export default function EssayQuestion({ statement, answers, index, socket, setAn
         onChange={(e) => {
           const updateAnswer = [...answers];
           updateAnswer[index] = e.target.value;
-          setAnswers(updateAnswer);
 
           sendDataToServer(updateAnswer[index]);
         }}>

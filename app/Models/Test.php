@@ -12,6 +12,7 @@ class Test extends Model
 {
     protected $table = 'tests';
     protected $guarded = [];
+    protected $hidden = ['created_at','updated_at'];
 
     public function instructor(): BelongsTo
     {
@@ -33,5 +34,14 @@ class Test extends Model
     {
 
         return TestFactory::new();
+    }
+
+    public function loadFull(): self
+    {
+        return $this->load([
+            'settings',
+            'questions.choices',
+            'instructor',
+        ]);
     }
 }
