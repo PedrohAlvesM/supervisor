@@ -5,7 +5,7 @@ use App\Http\Controllers\TestController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-
+use Illuminate\Support\Facades\App;
 Route::get('/login', fn () => Inertia::render('login'))->name('login');
 Route::get('/signup', fn () => Inertia::render('signUp'))->name('signup');
 Route::get('/', fn () => Inertia::render('login'))->name('login');
@@ -30,5 +30,10 @@ Route::get('/test', [TestController::class, 'index']);
 Route::post('/user', [UserController::class, 'confirmUserByPassword']);
 Route::put('/user/{id}', [UserController::class, 'update']);
 
-Route::post('/room', [RoomController::class, 'store']);
-Route::post('/room/{id}/join', [RoomController::class, 'join']);
+Route::post('/signup', [UserController::class, 'store']);
+
+Route::post('/room', [RoomController::class, 'store'])->name('room.store');
+Route::post('/room/{id}/join', [RoomController::class, 'join'])->name('room.join');
+
+Route::get('/test/instructor/{roomId}', [RoomController::class, 'showInstructor'])->name('test.instructor.show');
+Route::get('/test/student/{roomId}', [RoomController::class, 'showStudent'])->name('test.student.show');

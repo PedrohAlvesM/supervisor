@@ -6,8 +6,10 @@ import { router, usePage } from "@inertiajs/react";
 import { PageProps } from "@inertiajs/core";
 
 type CustomPageProps = PageProps & {
-  success: boolean,
-  message: string
+  flash?: {
+    error?: string;
+    success?: string;
+  }
 };
 
 
@@ -18,10 +20,11 @@ export default function EnterTest() {
   const pageProps = usePage<CustomPageProps>().props;
 
   useEffect(() => {
-    if (!pageProps.success) {
-      setMessage(pageProps.message);
+    console.log(pageProps);
+    if (pageProps.flash?.error) {
+      setMessage(pageProps.flash.error);
     }
-  }, []);
+  }, [pageProps]);
 
   async function onSubmit() {
     if (!pinRef.current?.value) return

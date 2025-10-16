@@ -37,6 +37,10 @@ class HandleInertiaRequests extends Middleware
                     'email' => $request->user()->email,
             ] : null,               
             'csfr_token' => csrf_token(), 
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+            ],
         ]);
     }
 }

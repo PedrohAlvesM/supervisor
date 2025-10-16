@@ -29,7 +29,6 @@ export default function InstructorPanel() {
   const [onConfirmFn, setOnConfirmFn] = useState<(id: number) => void>(() => (id: number) => {});
 
   useEffect(() => {
-    console.log(user);
     if (error) {
       setToastMessage(error);
       setToastType("error");

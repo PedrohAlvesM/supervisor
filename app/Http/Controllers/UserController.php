@@ -65,10 +65,7 @@ class UserController extends Controller
         $user->save();
 
         Auth::logout();
-        return response()->json([
-            'message' => "Dados atualizados com sucesso",
-            'redirect' => route('login'),
-        ]);
+        return redirect()->route('login')->with('success', 'Dados atualizados com sucesso. Por favor, faça login novamente.');
     }
 
     public function destroy(User $user)
@@ -90,7 +87,7 @@ class UserController extends Controller
             Inertia::share('user', $user);
             return redirect()->route('instructor.panel');
         }
-        return redirect()->back()->with('error', 'email or password incorrect.');
+        return redirect()->back()->with('error', 'Email ou senha incorretos.');
     }
 
     public function confirmUserByPassword(Request $request) {

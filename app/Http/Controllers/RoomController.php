@@ -32,26 +32,14 @@ class RoomController extends Controller
             $roomKey = "room:{$room['id']}";
 
             if (Redis::exists($roomKey)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Room already exists'
-                ], 409);
+                return back()->with('error', 'Uma sala com esse ID já existe, tente novamente.');
             }
 
             Redis::set($roomKey, json_encode($room));
 
-            $test = new TestController();
-            $t = $test->showFull($request->get('testId'));
-
-            return Inertia::render('test/instructor', [
-                'test' => $t,
-                'roomId' => $room['id']
-            ]);
+            return redirect()->route('test.instructor.show', ['roomId' => $room['id']]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return back()->with('error', $e->getMessage());
         }
     }
 
@@ -63,20 +51,14 @@ class RoomController extends Controller
         ]);
 
         if (strlen($roomId) !== 8) {
-            return Inertia::render('test/enter', [
-                'success' => false,
-                'message' => 'ID da sala é inválido'
-            ]);
+            return back()->with('error', 'ID da sala é inválido');
         }
 
         try {
             $roomKey = "room:{$roomId}";
 
             if (!Redis::exists($roomKey)) {
-                return Inertia::render('test/enter', [
-                    'success' => false,
-                    'message' => 'Sala não encontrada'
-                ]);
+                return back()->with('error', 'Sala não encontrada');
             }
 
             $rawRoom = Redis::get($roomKey);
@@ -91,20 +73,46 @@ class RoomController extends Controller
 
             Redis::set($roomKey, json_encode($room));
 
-            $testController = new TestController();
-            $test = $testController->showFull($room['test_id']);
-
-            return Inertia::render('test/student', 
-                    [
-                        'test' => $test,
-                        'instructorId' => $room['instructor']['id'],
-                        'roomId' => $room['id']
-                    ]);
+            return redirect()->route('test.student.show', ['roomId' => $room['id']]);
         } catch (\Exception $e) {
-            return Inertia::render('test/enter', [
-                'success' => false,
-                'message' => 'Erro desconhecido'
-            ]);
+            return back()->with('error', 'Erro desconhecido ao entrar na sala.');
         }
+    }
+
+    public function showInstructor($roomId)
+    {
+        $roomKey = "room:{$roomId}";
+        if (!Redis::exists($roomKey)) {
+            return redirect()->route('instructor.panel')->with('error', 'Sala não encontrada.');
+        }
+
+        $room = json_decode(Redis::get($roomKey), true);
+
+        $testController = new TestController();
+        $test = $testController->showFull($room['test_id']);
+
+        return Inertia::render('test/instructor', [
+            'test' => $test,
+            'roomId' => $room['id']
+        ]);
+    }
+
+    public function showStudent($roomId)
+    {
+        $roomKey = "room:{$roomId}";
+        if (!Redis::exists($roomKey)) {
+            return redirect()->route('test.enter')->with('error', 'Sala não encontrada.');
+        }
+
+        $room = json_decode(Redis::get($roomKey), true);
+        
+        $testController = new TestController();
+        $test = $testController->showFull($room['test_id']);
+        
+        return Inertia::render('test/student', [
+            'test' => $test,
+            'instructorId' => $room['instructor']['id'] ?? null, 
+            'roomId' => $room['id']
+        ]);
     }
 }

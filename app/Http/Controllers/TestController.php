@@ -64,11 +64,7 @@ class TestController extends Controller
             return $test;
         });
 
-        return response()->json([
-            'test' => $test,
-            'message' => "Prova '{$test->name}' criada com sucesso",
-            'redirect' => route('instructor.panel'),
-        ]);
+        return redirect()->route('instructor.panel')->with('success', "Prova '{$test->name}' criada com sucesso");    
     }
 
     public function update(UpdateTestRequest $request, int $id)
@@ -110,11 +106,7 @@ class TestController extends Controller
             return $test;
         });
 
-        return response()->json([
-            'test' => $t,
-            'message' => "Prova '{$test->name}' atualizada com sucesso!",
-            'redirect' => route('instructor.panel'),
-        ]);
+        return redirect()->route('instructor.panel')->with('success', "Prova '{$test->name}' atualizada com sucesso!");
     }
     public function destroy(Request $request, $id)
     {
