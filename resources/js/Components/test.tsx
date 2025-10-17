@@ -8,21 +8,12 @@ import MultipleChoiceQuestion from "./question/multipleChoiceQuestion";
 import { Test as TestType, MultipleAnswerQuestion as MAQType, MultipleChoiceQuestion as MCQType, EssayQuestion as EQType, CodeQuestion as CQType } from "@/types/test";
 import { io, Socket } from "socket.io-client";
 
-export default function Test({ MultipleChoiceQuestions, MultipleAnswerQuestions, EssayQuestions, CodeQuestions, name }: TestType): JSX.Element {
+interface TestProps extends TestType {
+    socket: Socket;
+}
+
+export default function Test({ MultipleChoiceQuestions, MultipleAnswerQuestions, EssayQuestions, CodeQuestions, name, socket }: TestProps): JSX.Element {
     const [answers, setAnswers] = useState<string[]>([""]);
-    const [socket, setSocket] = useState<Socket | null>(null);
-
-    useEffect(() => {
-        const s = io('https://supervisor.local:3002', {
-            secure: true,
-            rejectUnauthorized: false,
-        });
-        setSocket(s);
-
-        return () => {
-            s.disconnect();
-        };
-    }, []);
     
     return (
         <>

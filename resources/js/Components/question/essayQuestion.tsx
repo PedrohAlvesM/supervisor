@@ -1,4 +1,4 @@
-import { ClientMessage } from "@/types/client";
+import { ClientMessage } from "@/types/room/client";
 import { EssayQuestion as EQType } from "@/types/test";
 import { useEffect } from "react";
 import { Socket } from "socket.io-client";
@@ -6,7 +6,7 @@ import { Socket } from "socket.io-client";
 interface EssayQuestionProps extends EQType {
   index: number;
   answers: string[];
-  socket: Socket | null;
+  socket: Socket;
 }
 
 
@@ -14,12 +14,12 @@ export default function EssayQuestion({ statement, answers, index, socket }: Ess
   const name = Math.random();
   useEffect(() => {
     console.log(socket);
-    socket?.on("receive_instructor_message", (msg) => {
+    socket.on("receive_instructor_message", (msg) => {
       console.log("Instructor says:", msg);
     });
 
     return () => {
-      socket?.off("disconnect");
+      socket.off("disconnect");
     };
   }, [socket]);
 
@@ -29,7 +29,7 @@ export default function EssayQuestion({ statement, answers, index, socket }: Ess
       questionType: 'EssayQuestion',
       data: data
     }
-    socket?.emit("student_message", { roomId: "dQF9Z396", message });
+    socket.emit("student_message", { roomId: "dQF9Z396", message });
   }
 
   return (

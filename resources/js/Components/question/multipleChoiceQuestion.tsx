@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ClientMessage } from '@/types/client';
+import { ClientMessage } from '@/types/room/client';
 import { MultipleChoiceQuestion as MCQType } from '@/types/test';
 import { Socket } from 'socket.io-client';
 
 type CheckAnswer = (index: number[], correctIndex: number[]) => boolean;
 
 interface MultipleChoiceQuestionProps extends MCQType {
-    socket: Socket | null;
+    socket: Socket;
 }
 
 export default function MultipleChoiceQuestion({ statement, choices, answer, socket }: MultipleChoiceQuestionProps) {
@@ -14,12 +14,13 @@ export default function MultipleChoiceQuestion({ statement, choices, answer, soc
     const name = Math.random();
     const [selected, setSelected] = useState<number>(0);
     useEffect(() => {
-        socket?.on("receive_instructor_message", (msg) => {
+        socket.on("receive_instructor_message", (msg) => {
             console.log("Instructor says:", msg);
         });
 
         return () => {
-            socket?.off("disconnect");
+            socket.off("disconnect");
+            socket.off("receive_instructor_message");
         };
     }, [socket]);
 
@@ -28,7 +29,7 @@ export default function MultipleChoiceQuestion({ statement, choices, answer, soc
             questionType: 'MultipleChoiceQuestion',
             data: data
         }
-        socket?.emit("student_message", { roomId: "", message });
+        socket.emit("student_message", { roomId: "", message });
     }
 
 

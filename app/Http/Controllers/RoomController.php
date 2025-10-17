@@ -21,12 +21,16 @@ class RoomController extends Controller
                 'name' => $request->input('name'),
             ];
 
+            $test = new TestController();
+            $time = $test->showFull($request->get('testId'))['settings']['time_limit'];
+
             $room = [
                 'id' => Str::random(8),
-                'status' => true,
+                'status' => 'waiting', //waiting | in_progress | finished
                 'students' => new \stdClass(), //results in {} a empty map in TS
                 'instructor' => $instructor,
-                'test_id' => $request->get('testId')
+                'test_id' => $request->get('testId'),
+                'time_limit' => $time
             ];
 
             $roomKey = "room:{$room['id']}";
@@ -71,9 +75,7 @@ class RoomController extends Controller
 
             $room['students'][$student['id']] = $student;
 
-            Redis::set($roomKey, json_encode($room));
-
-            return redirect()->route('test.student.show', ['roomId' => $room['id']]);
+            return redirect()->route('test.student.show', ['roomId' => $room['id']])->with(['student' => $student]);
         } catch (\Exception $e) {
             return back()->with('error', 'Erro desconhecido ao entrar na sala.');
         }
@@ -93,7 +95,7 @@ class RoomController extends Controller
 
         return Inertia::render('test/instructor', [
             'test' => $test,
-            'roomId' => $room['id']
+            'roomId' => $room['id'],
         ]);
     }
 
@@ -108,9 +110,11 @@ class RoomController extends Controller
         
         $testController = new TestController();
         $test = $testController->showFull($room['test_id']);
-        
+        $student = session('student');
+
         return Inertia::render('test/student', [
             'test' => $test,
+            'student' => $student,
             'instructorId' => $room['instructor']['id'] ?? null, 
             'roomId' => $room['id']
         ]);

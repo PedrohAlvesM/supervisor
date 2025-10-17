@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ClientMessage } from '@/types/client';
+import { ClientMessage } from '@/types/room/client';
 import { MultipleAnswerQuestion as MAQType } from '@/types/test';
 import { Socket } from 'socket.io-client';
 
 type CheckAnswer = (index: number[], correctIndex: number[]) => boolean;
 
 interface MultipleAnswerQuestionProps extends MAQType {
-    socket: Socket | null;
+    socket: Socket;
 }
 
 export default function MultipleAnswerQuestion({ statement, choices, answer, socket }: MultipleAnswerQuestionProps) {
@@ -15,12 +15,12 @@ export default function MultipleAnswerQuestion({ statement, choices, answer, soc
     const [selected, setSelected] = useState<Set<number>>(() => new Set);
 
     useEffect(() => {
-        socket?.on("receive_instructor_message", (msg) => {
+        socket.on("receive_instructor_message", (msg) => {
             console.log("Instructor says:", msg);
         });
 
         return () => {
-            socket?.off("disconnect");
+            socket.off("disconnect");
         };
     }, [socket]);
 
@@ -29,7 +29,7 @@ export default function MultipleAnswerQuestion({ statement, choices, answer, soc
             questionType: 'MultipleAnswerQuestion',
             data: data
         }
-        socket?.emit("student_message", { roomId: "", message });
+        socket.emit("student_message", { roomId: "", message });
     }
 
     return (

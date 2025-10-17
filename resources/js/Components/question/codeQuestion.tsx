@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import Editor, { OnMount } from '@monaco-editor/react';
-import { ClientMessage } from '@/types/client';
+import { ClientMessage } from '@/types/room/client';
 import { CodeQuestion as CQType } from '@/types/test';
 import { Socket } from 'socket.io-client';
 
 interface CodeQuestionProps extends CQType {
   theme: 'vs-dark' | 'light';
   value: string;
-  socket: Socket | null;
+  socket: Socket;
 }
 interface Language {
   name: string;
