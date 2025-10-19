@@ -2,10 +2,11 @@ import Test from "@/Components/test";
 import { FullTest, Test as TestType } from "@/types/test";
 import { PageProps } from '@inertiajs/core';
 import { router, usePage } from "@inertiajs/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SavedTest, toFullTest } from "@/types/saved/savedSchemas";
 import { io, Socket } from "socket.io-client";
 import { RoomState, Student, studentSchema } from "@/types/room/room";
+import Timer from "@/Components/question/timer";
 
 type CustomPageProps = PageProps & {
     test: SavedTest,
@@ -18,6 +19,9 @@ export default function StudentTest(): JSX.Element {
     const [test, setTest] = useState<FullTest | null>(null);
     const [socket, setSocket] = useState<Socket | null>(null);
     const [student, setStudent] = useState<Student | null>(null);
+    const [room, setRoom] = useState<RoomState | null>(null);
+    const studentList = useRef<Student[] | null>(null);
+
 
     useEffect(() => {
         const newStudent = handleStudent();
@@ -43,6 +47,17 @@ export default function StudentTest(): JSX.Element {
         newSocket.on("join_room", (res: any) => {
         });
 
+        newSocket.on('room_update', (updatedRoomData: RoomState) => {
+            const studentsMap = new Map(Object.entries(updatedRoomData.students || {}));
+
+            studentList.current = Array.from(studentsMap.values());
+            setRoom({
+                ...updatedRoomData,
+                students: studentsMap,
+            });
+        });
+
+
         newSocket.on("error", (error: any) => {
             console.error("Erro do Socket:", error);
         });
@@ -64,7 +79,7 @@ export default function StudentTest(): JSX.Element {
         }
 
         setStudent(pageProps.student ?? savedStudent.data!);
-    
+
         return pageProps.student ?? savedStudent.data!;
     }
 
@@ -75,8 +90,11 @@ export default function StudentTest(): JSX.Element {
 
     return (
         <div className="grid grid-cols-2 gap-1 min-h-screen bg-gray-950 text-white">
-            {test &&  socket &&
-                <Test
+            { socket && room?.time_limit &&
+                <Timer socket={socket} initialTimeInSeconds={room.time_limit}/>
+            }
+            {test && socket && room?.status === "in_progress" ? 
+                (<Test
                     socket={socket}
                     id={test.id}
                     name={test.name}
@@ -84,7 +102,7 @@ export default function StudentTest(): JSX.Element {
                     MultipleAnswerQuestions={test.MultipleAnswerQuestions}
                     EssayQuestions={test.EssayQuestions}
                     CodeQuestions={test.CodeQuestions}
-                />
+                /> ) : <h1>Espere o professor começar a prova...</h1>
             }
         </div>
     );

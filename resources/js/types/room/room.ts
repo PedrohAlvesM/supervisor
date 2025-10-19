@@ -16,6 +16,7 @@ export const roomStateSchema = z.object({
   status: z.enum(['waiting', 'in_progress', 'finished']),
   students: mapStudents.nullable(),
   instructor: instructorSchema,
+  time_limit: z.number(),
 });
 
 export type Student = z.infer<typeof studentSchema>;

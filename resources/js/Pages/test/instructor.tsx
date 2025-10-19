@@ -9,6 +9,7 @@ import { Result } from "@/types/result";
 import HeaderLogo from "@/Components/headerLogo";
 import { RoomState, Student, Instructor, studentSchema, MapStudents } from "@/types/room/room";
 import z from "zod";
+import Timer from "@/Components/question/timer";
 
 type CustomPageProps = PageProps & {
     test: SavedTest,
@@ -78,6 +79,17 @@ export default function InstructorTest(): JSX.Element {
         setTest(toFullTest(pageProps.test));
     }, []);
 
+    function handleStartTest() {
+        if (!socket || !room) return
+            socket.emit("start_test", room.id, (res: any) => {
+        });
+    }
+    function handleEndTest() {
+        if (!socket || !room) return
+            socket.emit("end_test", room.id, (res: any) => {
+        });    
+    }
+
     return (
         <div className="w-full min-h-screen bg-background dark:bg-background-dark text-foreground dark:text-foreground-dark">
             <HeaderLogo />
@@ -85,25 +97,48 @@ export default function InstructorTest(): JSX.Element {
                 Supervisor de provas
             </h1>
 
-        {
-        studentList.current &&
-        <div className="p-4 border rounded-lg shadow-md">
-            <h2 className="text-2xl font-semibold text-foreground dark:text-foreground-dark tracking-tight">
-              Estudantes Conectados: ({studentList.current.length})
-            </h2>
-            {studentList.current.length > 0 ? (
-              <ul className="list-disc pl-5 space-y-2">
-                {studentList.current.map((student) => (
-                  <li key={student.id} className="text-gray-800">
-                    {student.name}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-gray-500">Nenhum estudante conectado até o momento.</p>
-            )}
-          </div>
-        }    
+            { socket && room?.time_limit &&
+                <Timer socket={socket} initialTimeInSeconds={room.time_limit}/>
+            }
+            {
+            studentList.current &&
+            <div className="p-4 border rounded-lg shadow-md">
+                <h2 className="text-2xl font-semibold text-foreground dark:text-foreground-dark tracking-tight">
+                Estudantes Conectados: ({studentList.current.length})
+                </h2>
+                {studentList.current.length > 0 ? (
+                <ul className="list-disc pl-5 space-y-2">
+                    {studentList.current.map((student) => (
+                    <li key={student.id} className="text-gray-800">
+                        {student.name}
+                    </li>
+                    ))}
+                </ul>
+                ) : (
+                <p className="text-gray-500">Nenhum estudante conectado até o momento.</p>
+                )}
+            </div>
+            }
+
+            {
+                room?.status === 'waiting' ?
+                    <div>
+                        <button
+                            className="px-4 py-2 bg-main text-white rounded hover:bg-main_hover"
+                            onClick={handleStartTest}
+                        >
+                            Começar Prova
+                        </button>
+                    </div> :
+                    <div>
+                        <button
+                            className="px-4 py-2 bg-main text-white rounded hover:bg-main_hover"
+                            onClick={handleEndTest}
+                        >
+                            Finalizar prova
+                        </button>
+                    </div> 
+            }    
     </div>
     );
 }
