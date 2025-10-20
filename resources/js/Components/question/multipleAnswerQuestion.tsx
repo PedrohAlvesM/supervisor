@@ -35,7 +35,7 @@ export default function MultipleAnswerQuestion({ statement, choices, id, socket,
 
     return (
         <div className=' bg-white bg-opacity-30 backdrop-blur-md border border-white border-opacity-20 rounded-lg shadow-lg p-8'>
-            <p>{statement}</p>
+            <p className='font-bold'>{statement}</p>
             {choices.map((choice, index) => {
                 return (
                     <li className='w-full, flex justify-start items-center'>
@@ -61,7 +61,6 @@ export default function MultipleAnswerQuestion({ statement, choices, id, socket,
                     </li>
                 )
             })}
-            <button onClick={() => {}}>Check Answer</button>
         </div>
     )
 }

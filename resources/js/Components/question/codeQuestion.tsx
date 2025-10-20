@@ -3,6 +3,7 @@ import Editor, { OnMount } from '@monaco-editor/react';
 import { ClientMessage } from '@/types/room/client';
 import { CodeQuestion as CQType } from '@/types/test';
 import { Socket } from 'socket.io-client';
+import { CirclePlay, Play } from 'lucide-react';
 
 interface CodeQuestionProps extends CQType {
   theme: 'vs-dark' | 'light';
@@ -56,46 +57,72 @@ export default function CodeQuestion({ theme, value, socket, instructorId, id }:
 
   const sendDataToServer = (data: string) => {
     const message: ClientMessage = {
-        id: socket.id!,
-        questionType: 'CodeQuestion',
-        questionId: id,
-        data: data
+      id: socket.id!,
+      questionType: 'CodeQuestion',
+      questionId: id,
+      data: data
     }
     socket.emit("student_message", { instructorSocketId: instructorId, message });
-}
+  }
 
 
   return (
-    <div style={{ height: '500px', width: '100%' }}>
-      <Editor
-        height='100%'
-        language={language.name}
-        theme={theme}
-        value={"//" + value}
-        onMount={handleEditorDidMount}
-        options={{
-          fontSize: 14,
-          minimap: { enabled: false },
-        }}
-        onChange={
-          (e) => {
-            sendDataToServer(e!);
-          }
-        }
-      />
-      <select className='bg-gray-900' name='language' onChange={(e) => {
-        const selectedOption = e.target.options[e.target.selectedIndex];
-        setlanguage({ name: selectedOption.text, file: selectedOption.value });
-      }}>
-        {supportedLanguages.map((language) => {
-          return (
-            <option value={language.file}> {language.name}</option>
-          )
-        })}
-      </select>
+    <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700">
 
-      <button onClick={ExecuteCode}>Send Code</button>
-      {output.length > 0 ? <p>{output}</p> : <p></p>}
+      <div className="h-[400px]">
+        <Editor
+          height="100%"
+          language={language.name}
+          theme={theme} 
+          value={language.file === "js" ? "// " + value : "# "+value} // statement as code comentary
+          onMount={handleEditorDidMount}
+          options={{
+            fontSize: 14,
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            roundedSelection: false,
+          }}
+          onChange={(e) => {
+            if (e) sendDataToServer(e);
+          }}
+        />
+      </div>
+
+      <div className="flex items-center justify-between p-2 bg-background-light dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600">
+        <div className="flex items-center gap-2">
+          <label htmlFor="language-select" className="text-sm font-medium text-foreground dark:text-foreground-dark">
+            Linguagem:
+          </label>
+          <select
+            id="language-select"
+            className='w-32 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-500 rounded-md px-2 py-1 text-sm focus:ring-main focus:border-main'
+            name='language'
+            onChange={(e) => {
+              const selectedOption = e.target.options[e.target.selectedIndex];
+              setlanguage({ name: selectedOption.text, file: selectedOption.value });
+            }}
+          >
+            {supportedLanguages.map((lang) => (
+              <option key={lang.file} value={lang.file}> {lang.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          onClick={ExecuteCode}
+          className="px-4 py-2 bg-main text-white rounded-md hover:bg-main_hover transition-colors text-sm font-semibold flex items-center gap-2"
+        >
+          <CirclePlay/>
+          Testar Código
+        </button>
+      </div>
+
+      {output.length > 0 && (
+        <div className="p-4 bg-gray-900 text-white font-mono text-sm border-t border-gray-200 dark:border-gray-600">
+          <p className="font-bold mb-2 text-gray-400">Saída:</p>
+          <pre className="whitespace-pre-wrap">{output}</pre>
+        </div>
+      )}
     </div>
   );
 };

@@ -37,7 +37,7 @@ export default function EssayQuestion({ statement, answers, index, socket, instr
 
   return (
     <div className=' bg-white bg-opacity-30 backdrop-blur-md border border-white border-opacity-20 rounded-lg shadow-lg p-8'>
-      <p>{statement}</p>
+      <p className="font-blod">{statement}</p>
       <textarea className="w-full h-full resize-none text-black" name={name.toString()}
         onChange={(e) => {
           const updateAnswer = [...answers];

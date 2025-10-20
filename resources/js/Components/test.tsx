@@ -17,9 +17,10 @@ export default function Test({ MultipleChoiceQuestions, MultipleAnswerQuestions,
     const [answers, setAnswers] = useState<string[]>([""]);
     
     return (
-        <>
-            <h1 className="text-center text-xl w-full col-start-1 col-end-3">{name}</h1>
-
+        <div className="w-full space-y-8 text-xl">
+            <h1 className="text-3xl font-bold text-center text-foreground dark:text-foreground-dark tracking-tight">
+                {name}
+            </h1>
             {MultipleChoiceQuestions?.map((q: MCQType) => (
                 <MultipleChoiceQuestion
                     key={`multiple-choice-${q.id}`}
@@ -68,6 +69,6 @@ export default function Test({ MultipleChoiceQuestions, MultipleAnswerQuestions,
                     answer={""}
                 />
             ))}
-        </>
+        </div>
     )
 }
