@@ -8,13 +8,14 @@ interface CodeQuestionProps extends CQType {
   theme: 'vs-dark' | 'light';
   value: string;
   socket: Socket;
+  instructorId: string;
 }
 interface Language {
   name: string;
   file: string;
 }
 
-export default function CodeQuestion({ theme, value, socket }: CodeQuestionProps) {
+export default function CodeQuestion({ theme, value, socket, instructorId, id }: CodeQuestionProps) {
   const supportedLanguages = [
     {
       name: 'javascript',
@@ -53,6 +54,17 @@ export default function CodeQuestion({ theme, value, socket }: CodeQuestionProps
     }
   }
 
+  const sendDataToServer = (data: string) => {
+    const message: ClientMessage = {
+        id: socket.id!,
+        questionType: 'CodeQuestion',
+        questionId: id,
+        data: data
+    }
+    socket.emit("student_message", { instructorSocketId: instructorId, message });
+}
+
+
   return (
     <div style={{ height: '500px', width: '100%' }}>
       <Editor
@@ -66,11 +78,8 @@ export default function CodeQuestion({ theme, value, socket }: CodeQuestionProps
           minimap: { enabled: false },
         }}
         onChange={
-          () => {
-            const message: ClientMessage = {
-              questionType: 'CodeQuestion',
-              data: editorRef.current.getValue(),
-            }
+          (e) => {
+            sendDataToServer(e!);
           }
         }
       />

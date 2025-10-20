@@ -3,13 +3,12 @@ import { ClientMessage } from '@/types/room/client';
 import { MultipleAnswerQuestion as MAQType } from '@/types/test';
 import { Socket } from 'socket.io-client';
 
-type CheckAnswer = (index: number[], correctIndex: number[]) => boolean;
-
 interface MultipleAnswerQuestionProps extends MAQType {
     socket: Socket;
+    instructorId: string;
 }
 
-export default function MultipleAnswerQuestion({ statement, choices, answer, socket }: MultipleAnswerQuestionProps) {
+export default function MultipleAnswerQuestion({ statement, choices, id, socket, instructorId }: MultipleAnswerQuestionProps) {
     const alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
     const name = Math.random();
     const [selected, setSelected] = useState<Set<number>>(() => new Set);
@@ -26,10 +25,12 @@ export default function MultipleAnswerQuestion({ statement, choices, answer, soc
 
     const sendDataToServer = (data: string) => {
         const message: ClientMessage = {
+            id: socket.id!,
             questionType: 'MultipleAnswerQuestion',
+            questionId: id,
             data: data
         }
-        socket.emit("student_message", { roomId: "", message });
+        socket.emit("student_message", { instructorSocketId: instructorId, message });
     }
 
     return (

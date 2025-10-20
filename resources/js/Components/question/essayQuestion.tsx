@@ -7,10 +7,11 @@ interface EssayQuestionProps extends EQType {
   index: number;
   answers: string[];
   socket: Socket;
+  instructorId: string;
 }
 
 
-export default function EssayQuestion({ statement, answers, index, socket }: EssayQuestionProps) {
+export default function EssayQuestion({ statement, answers, index, socket, instructorId, id }: EssayQuestionProps) {
   const name = Math.random();
   useEffect(() => {
     console.log(socket);
@@ -26,10 +27,12 @@ export default function EssayQuestion({ statement, answers, index, socket }: Ess
   const sendDataToServer = (data: string) => {
     console.log(socket);
     const message: ClientMessage = {
+      id: socket.id!,
       questionType: 'EssayQuestion',
+      questionId: id,
       data: data
     }
-    socket.emit("student_message", { roomId: "dQF9Z396", message });
+    socket.emit("student_message", { instructorSocketId: instructorId, message });
   }
 
   return (

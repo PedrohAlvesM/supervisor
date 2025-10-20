@@ -21,6 +21,7 @@ export default function StudentTest(): JSX.Element {
     const [student, setStudent] = useState<Student | null>(null);
     const [room, setRoom] = useState<RoomState | null>(null);
     const studentList = useRef<Student[] | null>(null);
+    const instructorId = useRef<string | null>(null);
 
 
     useEffect(() => {
@@ -84,6 +85,7 @@ export default function StudentTest(): JSX.Element {
     }
 
     useEffect(() => {
+        instructorId.current = pageProps.test.instructor_id;
         setTest(toFullTest(pageProps.test));
     }, []);
 
@@ -95,6 +97,7 @@ export default function StudentTest(): JSX.Element {
             }
             {test && socket && room?.status === "in_progress" ? 
                 (<Test
+                    instructorId={room.instructor.id}
                     socket={socket}
                     id={test.id}
                     name={test.name}
