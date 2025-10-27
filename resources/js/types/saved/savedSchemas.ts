@@ -43,7 +43,7 @@ export function toFullTest(raw: SavedTest): FullTest {
     const MultipleChoiceQuestions = raw.questions
         .filter((q) => q.type === "multiple")
         .map((q, index) => ({
-            id: String(index + 1),
+            id: String(q.id),
             statement: q.statement,
             choices: q.choices.map((c) => c.text),
             answer: q.choices.find((c) => c.is_correct)?.choice_index ?? -1,
@@ -52,7 +52,7 @@ export function toFullTest(raw: SavedTest): FullTest {
     const MultipleAnswerQuestions = raw.questions
         .filter((q) => q.type === "multiple_answer")
         .map((q, index) => ({
-            id: String(index + 1),
+            id: String(q.id),
             statement: q.statement,
             choices: q.choices.map((c) => c.text),
             answer: q.choices
@@ -63,7 +63,7 @@ export function toFullTest(raw: SavedTest): FullTest {
     const EssayQuestions = raw.questions
         .filter((q) => q.type === "essay")
         .map((q, index) => ({
-            id: String(index + 1),
+            id: String(q.id),
             statement: q.statement,
             answer: "",
         }));
@@ -71,7 +71,7 @@ export function toFullTest(raw: SavedTest): FullTest {
     const CodeQuestions = raw.questions
         .filter((q) => q.type === "code")
         .map((q, index) => ({
-            id: String(index + 1),
+            id: String(q.id),
             statement: q.statement,
             answer: "",
         }));

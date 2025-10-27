@@ -1,4 +1,4 @@
-export interface ClientMessage {
+export type ClientMessage = {
     id: string;
     questionType: 'MultipleChoiceQuestion' | 'MultipleAnswerQuestion' | 'EssayQuestion' | 'CodeQuestion';
     questionId: string;

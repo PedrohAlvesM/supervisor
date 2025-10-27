@@ -61,15 +61,24 @@ class QuestionController extends Controller
     {
         $choicesData = [];
         foreach ($choices as $i => $choice) {
+
+            $isCorrect = false; 
+
+            if ($type === 'multiple' && (int)$i === (int)$answer) {
+                $isCorrect = true;
+            } elseif ($type === 'multiple_answer' && is_array($answer) && in_array((int)$i, $answer, true)) {
+                $isCorrect = true;
+            }
+
             $choicesData[] = [
                 'text' => $choice['text'] ?? $choice['value'] ?? '',
-                'is_correct' => ($type === 'multiple_choice' && $i === $answer)
-                            || ($type === 'multiple_answer' && in_array($i, (array)$answer)),
+                'is_correct' => $isCorrect,
                 'choice_index' => $i,
             ];
         }
+
         if (!empty($choicesData)) {
             $question->choices()->createMany($choicesData);
-        }
+        } 
     }
 }

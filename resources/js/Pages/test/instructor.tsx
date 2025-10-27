@@ -9,6 +9,7 @@ import HeaderLogo from "@/Components/headerLogo";
 import { RoomState, Student } from "@/types/room/room";
 import Timer from "@/Components/question/timer";
 import { ClientMessage } from "@/types/room/client";
+import submitBulkAttempts from "@/services/attemptService";
 
 type CustomPageProps = PageProps & {
     test: SavedTest,
@@ -20,7 +21,9 @@ type CustomPageProps = PageProps & {
     };
 };
 
-const statusText = {
+type RoomStatus = "waiting" | "in_progress" | "finished";
+
+const statusText: Record<RoomStatus, string> = {
   waiting: "Esperando início",
   in_progress: "Em progresso",
   finished: "Finalizado",
@@ -96,8 +99,6 @@ export default function InstructorTest(): JSX.Element {
             };
             socket.on("receive_instructor_message", handleMessage);
 
-            socket.on("receive_instructor_message", handleMessage);
-
             return () => {
                 socket.off("receive_instructor_message", handleMessage);
             };
@@ -112,9 +113,10 @@ export default function InstructorTest(): JSX.Element {
         socket.emit("start_test", room.id);
     }
 
-    function handleEndTest() {
-        if (!socket || !room) return;
+    async function handleEndTest() {
+        if (!socket || !room || !test) return;
         socket.emit("end_test", room.id);
+        await submitBulkAttempts(room, test, studentAnswers, allQuestions);
     }
 
     const studentList: Student[] = room ? Array.from(room.students!.values()) : [];
@@ -123,10 +125,10 @@ export default function InstructorTest(): JSX.Element {
     const selectedStudentAnswers = studentAnswers.get(selectedStudentId || '');
 
     const allQuestions = test ? [
-        ...test.MultipleChoiceQuestions.map(q => ({ ...q, type: 'MultipleChoice' })),
-        ...test.MultipleAnswerQuestions.map(q => ({ ...q, type: 'MultipleAnswer' })),
-        ...test.EssayQuestions.map(q => ({ ...q, type: 'Essay' })),
-        ...test.CodeQuestions.map(q => ({ ...q, type: 'Code' }))
+        ...test.MultipleChoiceQuestions.map(q => ({ ...q, type: 'MultipleChoiceQuestion' })),
+        ...test.MultipleAnswerQuestions.map(q => ({ ...q, type: 'MultipleAnswerQuestion' })),
+        ...test.EssayQuestions.map(q => ({ ...q, type: 'EssayQuestion' })),
+        ...test.CodeQuestions.map(q => ({ ...q, type: 'CodeQuestion' }))
     ] : [];
 
     return (
@@ -147,8 +149,13 @@ export default function InstructorTest(): JSX.Element {
                             <h2 className="text-2xl font-semibold tracking-tight mb-4">Controles da Sala</h2>
                             <p className="mb-2">Sala: <span className="font-mono bg-gray-200 dark:bg-gray-700 p-1 rounded">{room?.id}</span></p>
                             <p className="mb-4">
-                            Status: <span className="font-semibold capitalize">{statusText[room!.status] || "Status Desconhecido"}</span>
-                            </p>                            {room?.status === 'waiting' ? (
+                            <span className="font-semibold capitalize">
+                            {
+                                room && room.status && statusText.hasOwnProperty(room.status) 
+                                ? statusText[room.status as RoomStatus] 
+                                : "Carregando..." 
+                            }
+                            </span>                            </p>                            {room?.status === 'waiting' ? (
                                 <button
                                     className="w-full px-4 py-2 bg-main text-white rounded hover:bg-main_hover transition-colors"
                                     onClick={handleStartTest}
@@ -197,7 +204,7 @@ export default function InstructorTest(): JSX.Element {
                                 </h2>
                                 <div className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
                                     {allQuestions.length > 0 ? allQuestions.map((question, index) => {
-                                        const answer = selectedStudentAnswers?.get(`${question.type}Question-${question.id}`);
+                                        const answer = selectedStudentAnswers?.get(`${question.type}-${question.id}`);
                                         const displayAnswer = answer ? (Array.isArray(answer) ? answer.join(', ') : answer) : null;
 
                                         return (

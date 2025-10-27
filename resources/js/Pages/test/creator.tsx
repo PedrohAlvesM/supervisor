@@ -234,30 +234,10 @@ export default function QuestionCreator() {
     }
 
     if (editingTest) {
-      await axios.put(`/test/${pageProps.test?.id}`, {
-        ...temp,
-      }).then(response => {
-        const { redirect, message, test } = response.data;
-        saveTestLocal(test);
-
-        router.visit(redirect, {
-          data: message
-        });
-      });
-      return true;
+      router.put(`/test/${pageProps.test?.id}`, temp);
+      return true; 
     }
-
-    await axios.post('/test/create', {
-      ...temp,
-    }).then(response => {
-      const { redirect, message, test } = response.data;
-      saveTestLocal(test);
-      
-      router.visit(redirect, {
-        data: message
-      });
-    });
-
+    router.post(`/test`, temp);
     return true;
   }
 

@@ -69,6 +69,7 @@ export default function InstructorPanel() {
                 <th className="px-4 py-2">Aplicar prova</th>
                 <th className="px-4 py-2">Editar prova</th>
                 <th className="px-4 py-2">Remover prova</th>
+                <th className="px-4 py-2">Relatório da prova</th>
               </tr>
             </thead>
             <tbody>
@@ -114,6 +115,16 @@ export default function InstructorPanel() {
                       }}
                     >
                       Remover prova
+                    </button>
+                  </td>
+                  <td className="px-4 py-2">
+                    <button
+                      className="bg-success rounded px-4 py-2 text-white font-bold"
+                      onClick={() => {
+                        router.get(`/attempts/${test.id}`);
+                      }}
+                    >
+                      Relatório da prova
                     </button>
                   </td>
                 </tr>
