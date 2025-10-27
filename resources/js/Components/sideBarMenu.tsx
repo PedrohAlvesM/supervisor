@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Menu, Notebook, Settings, User2, X } from "lucide-react"; 
+import { LogOut, Menu, Notebook, Settings, User2, X } from "lucide-react"; 
 import { useConfig } from "@/configContext";
-import { Link } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 
 export default function SidebarMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -36,6 +36,15 @@ export default function SidebarMenu() {
           <div className="w-full flex items-center justify-between">
             <Settings size={24} color={theme === "black" ? "#e0e6ff" : "#0f1c3f"}/> {/*foreground light or dark*/}
             <Link href="/instructor/settings" className="w-full rounded px-4 py-2 font-semibold text-foreground dark:text-foreground-dark">Configurações</Link>
+          </div>
+          <div className="w-full flex items-center justify-between">
+            <LogOut size={24} color={theme === "black" ? "#e0e6ff" : "#0f1c3f"}/> {/*foreground light or dark*/}
+            <button
+              className="w-full text-start rounded px-4 py-2 font-semibold text-foreground dark:text-foreground-dark"
+              onClick={()=>{router.post('/logout')}}
+            >
+              Sair
+            </button>
           </div>
         </nav>
       </div>
