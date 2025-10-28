@@ -189,7 +189,7 @@ export default function QuestionCreator() {
     setEditingQuestion(null);
   }, [form, defaultValues, selectedType]);
 
-  async function saveTest() {
+  async function saveTest(s: TestSettings) {
     if (
       questions.code.length === 0 &&
       questions.essay.length === 0 &&
@@ -207,7 +207,7 @@ export default function QuestionCreator() {
       MultipleAnswerQuestions: questions.multiple_answer,
       EssayQuestions: questions.essay,
       CodeQuestions: questions.code,
-      settings: settings,
+      settings: s,
     });
 
     if (newTest.error) {
@@ -230,7 +230,7 @@ export default function QuestionCreator() {
       CodeQuestions: newTest.data.CodeQuestions.map((q) => codeDomainToForm(q)),
       EssayQuestions: newTest.data.EssayQuestions.map((q) => essayDomainToForm(q)),
       name: newTest.data.name,
-      settings: settingsDomainToForm(settings),
+      settings: settingsDomainToForm(s),
     }
 
     if (editingTest) {
@@ -239,34 +239,6 @@ export default function QuestionCreator() {
     }
     router.post(`/test`, temp);
     return true;
-  }
-
-  function saveTestLocal(t: TestSummary) {
-    const rawTests = localStorage.getItem("tests");
-    const testSummaryArraySchema = z.array(testSummarySchema);
-
-    let tests: TestSummary[] = [];
-
-    if (rawTests) {
-      const parsed = testSummaryArraySchema.safeParse(JSON.parse(rawTests));
-      if (parsed.success) {
-        tests = parsed.data;
-      } else {
-        setQuestions((prev) => ({
-          ...prev,
-          multiple: [],
-          multiple_answer: [],
-          essay: [],
-          code: []
-        }));
-        setTitle("");
-        setSettings(testSettingsSchema.parse({}));
-        return
-      }
-    }
-
-    const updatedTests = [...tests, t];
-    localStorage.setItem("tests", JSON.stringify(updatedTests));
   }
 
 const onSubmit = (data: any) => {
@@ -335,8 +307,9 @@ const onSubmit = (data: any) => {
         initialValues={settings}
         onClose={() => setOpenSettings(false)}
         onSave={async (formValues) => {
-          setSettings(formToDomainSettings(formValues))
-          await saveTest();
+          const s = formToDomainSettings(formValues);
+          setSettings(s);
+          await saveTest(s);
           form.reset();
         }
         }

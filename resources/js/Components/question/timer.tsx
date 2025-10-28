@@ -34,8 +34,8 @@ const Timer = ({ socket, initialTimeInSeconds }: TimerProps) => {
   }, [socket]); 
 
   return (
-    <div className="fixed top-[60px] right-0 text-xl md:text-1xl font-semibold text-foreground dark:text-foreground-dark tracking-tight">
-      <span className="font-mono text-2xl tracking-widest">
+    <div className="fixed z-1 top-[60px] right-0 text-xl md:text-1xl font-semibold text-foreground dark:text-foreground-dark tracking-tight">
+      <span className=" font-mono text-2xl tracking-widest">
         {formatTime(remainingSeconds)}
       </span>
     </div>

@@ -19,7 +19,16 @@ export const roomStateSchema = z.object({
   time_limit: z.number(),
 });
 
+export const studentOffTestStatusSchema = z.object({
+  status: z.boolean(),
+  roomId: z.string(),
+  studentId: z.string(),
+  instructorId: z.string(),
+});
+
+
 export type Student = z.infer<typeof studentSchema>;
 export type MapStudents = z.infer<typeof mapStudents>;
 export type Instructor = z.infer<typeof instructorSchema>;
 export type RoomState = z.infer<typeof roomStateSchema>;
+export type StudentOffTestStatus = z.infer<typeof studentOffTestStatusSchema>;

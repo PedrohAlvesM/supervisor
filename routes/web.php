@@ -21,6 +21,7 @@ Route::post('/room/{id}/join', [RoomController::class, 'join'])->name('room.join
 
 Route::get('/error', fn () => Inertia::render('error'))->name('error');
 Route::get('/404', fn () => Inertia::render('notFound'))->name('404');
+Route::get('/test/student/{roomId}', [RoomController::class, 'showStudent'])->name('test.student.show');
 
 Route::middleware(['auth'])->group(function () {
 
@@ -42,7 +43,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/room', [RoomController::class, 'store'])->name('room.store'); 
 
     Route::get('/test/instructor/{roomId}', [RoomController::class, 'showInstructor'])->name('test.instructor.show');
-    Route::get('/test/student/{roomId}', [RoomController::class, 'showStudent'])->name('test.student.show');
 
     Route::post('/attempts', [TestAttemptController::class, 'store'])->name('attempts.store'); 
     Route::get('/attempts/{id}', [TestAttemptController::class, 'show'])->name('report.show'); 

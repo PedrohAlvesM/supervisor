@@ -1,12 +1,12 @@
 import Test from "@/Components/test";
 import { FullTest, Test as TestType } from "@/types/test";
 import { PageProps } from '@inertiajs/core';
-import { usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
 import { SavedTest, toFullTest } from "@/types/saved/savedSchemas";
 import { io, Socket } from "socket.io-client";
 import HeaderLogo from "@/Components/headerLogo";
-import { RoomState, Student } from "@/types/room/room";
+import { RoomState, Student, StudentOffTestStatus } from "@/types/room/room";
 import Timer from "@/Components/question/timer";
 import { ClientMessage } from "@/types/room/client";
 import submitBulkAttempts from "@/services/attemptService";
@@ -36,6 +36,7 @@ export default function InstructorTest(): JSX.Element {
     const [room, setRoom] = useState<RoomState | null>(null);
     const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
     const [studentAnswers, setStudentAnswers] = useState<Map<string, Map<string, string | number[]>>>(new Map());
+    const [offTestStudents, setOffTestStudents] = useState<Set<string>>(new Set());
 
     useEffect(() => {
         const newSocket = io('https://supervisor.local:3002', {
@@ -61,6 +62,18 @@ export default function InstructorTest(): JSX.Element {
             });
         });
 
+        newSocket.on('student_off_test', (payload: StudentOffTestStatus) => {
+            setOffTestStudents(prevSet => {
+                const newSet = new Set(prevSet);
+                if (payload.status === true) { 
+                    newSet.add(payload.studentId);
+                } else {
+                    newSet.delete(payload.studentId);
+                }
+                console.log(newSet);
+                return newSet;
+            });
+        });
         newSocket.on("error", (error: any) => {
             console.error("Erro do Socket:", error);
         });
@@ -147,7 +160,8 @@ export default function InstructorTest(): JSX.Element {
                     <div className="lg:col-span-2 flex flex-col gap-6">
                         <div className="p-4 border rounded-lg shadow-md bg-white dark:bg-background-dark">
                             <h2 className="text-2xl font-semibold tracking-tight mb-4">Controles da Sala</h2>
-                            <p className="mb-2">Sala: <span className="font-mono bg-gray-200 dark:bg-gray-700 p-1 rounded">{room?.id}</span></p>
+                            <p className="mb-2">PIN: <span className="font-mono bg-gray-200 dark:bg-gray-700 p-1 rounded">{room?.id}</span></p>
+                            <p className="mb-2">Link para os alunos: <span className="font-mono bg-gray-200 dark:bg-gray-700 p-1 rounded"><Link href='/test/enter'> supervisor/test/enter </Link></span></p>
                             <p className="mb-4">
                             <span className="font-semibold capitalize">
                             {
@@ -178,16 +192,27 @@ export default function InstructorTest(): JSX.Element {
                             </h2>
                             {studentList.length > 0 ? (
                                 <ul className="space-y-1">
-                                    {studentList.map((student) => (
-                                        <li key={student.id}>
-                                            <button
-                                                className={`w-full text-left p-2 rounded-md transition-colors ${selectedStudentId === student.id ? 'bg-main text-white' : 'hover:bg-background-light dark:hover:bg-gray-700'}`}
-                                                onClick={() => setSelectedStudentId(student.id)}
-                                            >
-                                                {student.name}
-                                            </button>
-                                        </li>
-                                    ))}
+                                    {studentList.map((student) => {
+                                        //show the name in red if off test page
+                                        const isOffTest = offTestStudents.has(student.id);
+                                        return (
+                                            <li key={student.id}>
+                                                <button
+                                                    className={`w-full text-left p-2 rounded-md transition-colors ${
+                                                        selectedStudentId === student.id
+                                                            ? 'bg-main text-white'
+                                                            : 'hover:bg-background-light dark:hover:bg-gray-700'
+                                                    } ${
+                                                        isOffTest ? 'text-error dark:text-red-400 font-semibold' : ''
+                                                    }`}
+                                                    onClick={() => setSelectedStudentId(student.id)}
+                                                >
+                                                    {student.name}
+                                                    {isOffTest && <span className="ml-2 text-xs">(Fora da Aba)</span>}
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             ) : (
                                 <p className="text-gray-500">Nenhum estudante conectado até o momento.</p>
@@ -198,10 +223,15 @@ export default function InstructorTest(): JSX.Element {
                     {/* --- Student answers --- */}
                     <div className="lg:col-span-3">
                         {selectedStudent ? (
-                            <div className="p-4 border rounded-lg shadow-md bg-white dark:bg-background-dark sticky top-6">
-                                <h2 className="text-2xl font-semibold tracking-tight mb-4 border-b pb-2 dark:border-gray-700">
+                            <div className="p-4 border rounded-lg shadow-md bg-white dark:bg-slate-800 sticky top-6">
+                                <h2 className="text-2xl font-semibold tracking-tight mb-1 border-b pb-2 dark:border-gray-700">
                                     Respostas de: {selectedStudent.name}
                                 </h2>
+                                {offTestStudents.has(selectedStudent.id) && (
+                                    <p className="text-sm text-error dark:text-red-400 font-semibold mb-3">
+                                        Aluno está fora da página da prova
+                                    </p>
+                                )}
                                 <div className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
                                     {allQuestions.length > 0 ? allQuestions.map((question, index) => {
                                         const answer = selectedStudentAnswers?.get(`${question.type}-${question.id}`);

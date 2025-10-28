@@ -21,8 +21,8 @@ export const codeForm = codeSchema.omit({answer: true}).extend({id: z.string().o
 export type CodeQuestionForm = z.infer<typeof codeForm>;
 
 export const testSettingsFormSchema = z.object({
-  timeLimit: z.string().default(""), 
-  maxStudents: z.string().default(""),
+  timeLimit: z.string().default("60"), 
+  maxStudents: z.string().default("100"),
 
   randomizeQuestions: z.boolean().default(false),
   blockCopyPaste: z.boolean().default(false),
@@ -136,11 +136,10 @@ export function codeDomainToForm(data: CodeQuestion): CodeQuestionForm {
 
 export function formToDomainSettings(form: TestSettingsForm): TestSettings {
   return testSettingsSchema.parse({
-    timeLimit: form.timeLimit ? Number(form.timeLimit) : 1,
-    maxStudents: form.maxStudents ? Number(form.maxStudents) : 1,
-
-    randomizeQuestions: form.randomizeQuestions,
-    blockCopyPaste: form.blockCopyPaste,
+    timeLimit: Number(form.timeLimit),
+    maxStudents: Number(form.maxStudents),
+    randomizeQuestions: Boolean(form.randomizeQuestions),
+    blockCopyPaste: Boolean(form.blockCopyPaste)
   });
 }
 export function settingsDomainToForm(data: TestSettings): TestSettingsForm {

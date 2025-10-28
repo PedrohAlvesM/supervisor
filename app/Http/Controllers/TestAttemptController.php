@@ -18,7 +18,7 @@ class TestAttemptController extends Controller
     {
         $test = Test::with(['questions.choices'])->findOrFail($id);
 
-        $attempts = TestAttempt::with(['answers.question']) // Carrega só o necessário para os cálculos
+        $attempts = TestAttempt::with(['answers.question']) // get the necessary data
             ->where('test_id', $id)
             ->get();
 
@@ -32,7 +32,7 @@ class TestAttemptController extends Controller
         }
 
         // overview
-        $scores = $attempts->pluck('score')->filter(fn($s) => !is_null($s)); // Filtra scores nulos
+        $scores = $attempts->pluck('score')->filter(fn($s) => !is_null($s)); // filter null scores
         $totalAttemptsWithScore = $scores->count();
         $average = $totalAttemptsWithScore > 0 ? round($scores->sum() / $totalAttemptsWithScore, 2) : 0;
         $max = $scores->max() ?? 0;
@@ -50,8 +50,8 @@ class TestAttemptController extends Controller
         $approvalRate = $totalAttemptsWithScore > 0 ? round(($approved / $totalAttemptsWithScore) * 100, 2) : 0;
 
         // individual perfomande
-        $students = $attempts->map(function ($attempt) use ($test) { // Passa $test para ter acesso às questões
-             $attempt->loadMissing(['answers.question', /* 'answers.selectedQuestionChoices' <- Tentar carregar a relação correta aqui */ ]);
+        $students = $attempts->map(function ($attempt) use ($test) {
+             $attempt->loadMissing(['answers.question']);
              $answers = $attempt->answers;
 
 
@@ -302,6 +302,6 @@ class TestAttemptController extends Controller
             $attempts[] = $attempt;
         }
 
-        return redirect()->route("attempts.report", ['id'=>$data['test_id']]);
+        return redirect()->route("report.show", ['id'=>$data['test_id']]);
     }
 }
