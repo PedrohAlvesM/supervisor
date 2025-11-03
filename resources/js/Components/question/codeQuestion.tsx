@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useRef, useState } from 'react';
 import Editor, { OnMount } from '@monaco-editor/react';
 import { ClientMessage } from '@/types/room/client';

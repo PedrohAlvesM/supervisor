@@ -39,7 +39,7 @@ export default function InstructorTest(): JSX.Element {
     const [offTestStudents, setOffTestStudents] = useState<Set<string>>(new Set());
 
     useEffect(() => {
-        const newSocket = io('https://supervisor.local:3002', {
+        const newSocket = io('http://localhost:3002', {
             secure: true,
             rejectUnauthorized: false,
         });

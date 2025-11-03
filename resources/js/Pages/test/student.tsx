@@ -69,7 +69,7 @@ export default function StudentTest(): JSX.Element {
         const fullTest = toFullTest(processedTestData);
         setTestData(fullTest);
 
-        const newSocket = io('https://supervisor.local:3002', { secure: true, rejectUnauthorized: false });
+        const newSocket = io('http://localhost:3002', { secure: true, rejectUnauthorized: false });
         newSocket.on("connect", () => {
             const payload = {
                 roomId: pageProps.roomId,
