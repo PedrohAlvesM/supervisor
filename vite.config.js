@@ -8,6 +8,10 @@ export default defineConfig({
         port: 5173,
         strictPort: true,
     },
+    build: {
+        outDir: 'dist',
+        manifest: true,
+    },
     plugins: [
         laravel({
             input: 'resources/js/app.tsx',
